@@ -244,7 +244,9 @@ html[data-fit] .str{grid-template-columns:2.4rem var(--hit) minmax(3.5rem,1fr) v
 /* sideways: what plays on the left, the tabs beside it */
 html[data-fit=wide] #layer{flex:0 1 auto}html[data-fit=wide] .title-row{flex-wrap:nowrap}
 html[data-fit=wide] .toolbar{flex-wrap:nowrap}html[data-fit=wide] #pick{flex:1 1 8.5rem;max-width:11.5rem}html[data-fit=wide] .roots{flex:1 1 32.75rem;gap:4px;max-width:44rem}html[data-fit=wide] #qual{flex:1 1 9.5rem}html[data-fit=wide] #labl{flex:0 1 8rem}html[data-fit=wide] #lab{width:100%}
-html[data-fit=wide] #lower{grid-template:minmax(0,1fr)/minmax(0,23.5rem) minmax(0,1fr)}
+html[data-fit=wide] #lower{grid-template:minmax(0,1fr)/minmax(0,23.75rem) minmax(0,1fr)}
+/* room for the longest text in the strings menu */
+html[data-fit=wide] #player:not(.both) .vrow{gap:6px}html[data-fit=wide] #player:not(.both) .vrow .seg button{padding-inline:.4rem}
 html[data-fit=wide] #player{display:flex;flex-direction:column;overflow:hidden auto}
 html[data-fit=wide] #player:not(.both) .part{flex:1 0 auto;display:flex;flex-direction:column}html[data-fit=wide] #player:not(.both) .prow{flex:1 0 auto;grid-template-columns:minmax(0,1fr);align-content:start}
 html[data-fit=wide] #lower:has(#player.both){grid-template-columns:clamp(23.5rem,40vw - 1.9rem,28rem) minmax(0,1fr)}html[data-fit=wide] #player.both #scalebar{padding-top:6px}html[data-fit=wide] #player.both .prow{grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
@@ -255,7 +257,16 @@ html[data-fit=wide] #cards.groups .note{display:none}
 html[data-fit=tall] #lower{display:flex;flex-direction:column;min-height:19rem}html[data-fit=tall] #player{flex:none}html[data-fit=tall] #panel{flex:1 1 0}
 html[data-fit=tall] #player.both #scalebar{padding-top:6px}
 html[data-fit=tall] .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[data-fit=tall] .set>:first-child{grid-column:1/-1}
+/* ---------- Drop-downs on an iPad or iPhone ----------
+   Safari there draws its own and ignores min-height, which left them shorter than a finger needs. So the page draws them, arrow included. */
+@supports(-webkit-touch-callout:none){select{-webkit-appearance:none;appearance:none;padding-inline:7px 18px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--text-primary) 50%),linear-gradient(-45deg,transparent 50%,var(--text-primary) 50%);background-position:right 10px center,right 5px center;background-size:5px 5px;background-repeat:no-repeat}.str select{padding-inline:6px 18px}html[data-fit=wide] #labl{flex-basis:8.75rem}}
+/* ---------- Opened from an iPad or iPhone home screen ----------
+   From version 27 the system blurs the top of a home-screen page, unless Safari finds a fixed element there to color the status bar from: at least 90% as wide as the page, over 10px tall and on top 4px down from the middle of the top edge. It goes by the background color in the style, so clipping that to text the strip doesn't have keeps it unseen. */
+#topedge{display:none}
+@media screen{#topedge.on{display:block;position:fixed;inset:0 0 auto;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--page);-webkit-background-clip:text;background-clip:text}}
 </style></head><body>
+<!-- First on the page, so it is there before anything is drawn. display-mode:standalone doesn't match here without a web app manifest; navigator.standalone does. -->
+<div id="topedge" aria-hidden="true"></div><script>if(navigator.standalone&&window==top)document.getElementById('topedge').className='on'</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="title-row"><div class="brand">
 <p class="eyebrow">Music Theory · Interactive</p>
@@ -784,7 +795,7 @@ function draw(){
  const N=c.strings.length,used=c.strings.map((x,i)=>i).filter(i=>!c.strings[i].off),us=used.join(),sets=[];for(let i=N-3;i>=0;i--)if(N>3)sets.push([i,i+1,i+2]);
  const sn3=(v,k)=>`${N==5&&c.id=='dul5'?['High three: ','Middle three: ','Low three: '][k]:'Strings '}${v.map(i=>N-i).reverse().join(', ')}`;
  html($('view'),[['inv','Inversions'],['all','All shapes']].map(([k,t])=>btn(S.view==k,`id="v-${k}" data-view="${k}"`,t)).join(''));
- {const g=groups(),now=group(prog?CH[C[0].q]:chord()),gs=now.join();$('grpl').hidden=S.view!='inv'||c.play=='bar'||g.length<2;const gt=v=>`${v.length==N?'all strings':'strings '+(N-v[v.length-1])+(v.length>1?'–'+(N-v[0]):'')} (${v.map(i=>FL[mod(E.strings[i].m,12)]).join(' ')})`;const go=(g.some(v=>v.join()==gs)?g:[now,...g]).map(v=>opt(v.join(),gt(v),v.join()==gs)).join('');html($('grp'),go);$('pgrl').hidden=pset()!='inv'||g.length<2;html($('pgrp'),go)}
+ {const g=groups(),now=group(prog?CH[C[0].q]:chord()),gs=now.join();$('grpl').hidden=S.view!='inv'||c.play=='bar'||g.length<2;const notes=v=>v.map(i=>FL[mod(E.strings[i].m,12)]).join(' '),word=g.some(v=>notes(v).length>7)?'':'strings ';/* no room for the word beside longer note names */const gt=v=>`${v.length==N?word?'all strings':'all':word+(N-v[v.length-1])+(v.length>1?'–'+(N-v[0]):'')} (${notes(v)})`;const go=(g.some(v=>v.join()==gs)?g:[now,...g]).map(v=>opt(v.join(),gt(v),v.join()==gs)).join('');html($('grp'),go);$('pgrl').hidden=pset()!='inv'||g.length<2;html($('pgrp'),go)}
  $('chordbar').hidden=$('chordopt').hidden=mine||prog||S.layer=='scale';$('progbar').hidden=$('progopt').hidden=!prog;$('uses').hidden=$('chordbar').hidden||N<4||S.view=='inv'&&INV;$('usl').hidden=$('uses').hidden||!$('grpl').hidden;html($('uset'),opt('all','All strings',used.length==N)+sets.map((v,k)=>opt(v.join(),sn3(v,k),v.join()==us)).join('')+(used.length<N&&!sets.some(v=>v.join()==us)?opt('','Custom',true):''));
  html($('use'),c.strings.map((x,i)=>btn(!x.off,`id="us-${i}" data-use="${i}" aria-label="String ${N-i}, ${nn(E.strings[i].m)}" ${!x.off&&used.length<3?'disabled':''}`,`${N-i} <span style="font-weight:500">${FL[mod(E.strings[i].m,12)]}</span>`)).reverse().join(''));
  $('player').classList.toggle('both',S.layer=='both');
@@ -852,7 +863,7 @@ const tabs=()=>{const now=tabNow(),l=S.layer;$('tab-scale').hidden=l!='scale'&&l
 /* brings the chosen shape into the strip, once for each new choice, so a strip swiped elsewhere stays there. Only the strip moves, never the page */
 let revealed='';const reveal=()=>{const c=$('cards'),b=c.querySelector('[aria-pressed=true]');if(!b||!root.dataset.fit||!c.clientWidth){if(!root.dataset.fit)revealed='';return}const key=S.layer+b.id;if(key==revealed)return;revealed=key;
  const r=(b.closest('.fam')||b).getBoundingClientRect(),q=c.getBoundingClientRect();if(r.left<q.left||r.right>q.right)c.scrollLeft+=r.left-q.left-Math.max(6,(q.width-r.width)/2)};
-let cards=[],draft=['','',''];
+let cards=[],draft=['','',''],saving=0;
 const c0=()=>S.cfg,keep2=()=>{const a=S.cfg.strings;if(a.filter(x=>!x.off).length<2)a.forEach(x=>x.off=false)};
 const up=()=>{compute();draw()};
 const upNear=()=>{followScale();compute();nearShape();goScroll=true;draw()};
@@ -860,9 +871,9 @@ const upNear=()=>{followScale();compute();nearShape();goScroll=true;draw()};
 let ac,timers=[];const bufs={};
 const pluck=(m,t,v=.5)=>{const sr=ac.sampleRate,fq=440*2**((m-69)/12);if(!bufs[m]){const N=Math.round(sr*2.2),b=ac.createBuffer(1,N,sr),d=b.getChannelData(0),per=sr/fq-.5,p=Math.floor(per),fr=per-p,l=new Float32Array(p+2);let q=0;for(let i=0;i<l.length;i++){q=q*.5+(Math.random()*2-1)*.5;l[i]=q}
  const dl=new Float32Array(N);for(let i=0;i<N;i++){if(i<=p+1)dl[i]=l[i];else{const a=dl[i-p],b2=dl[i-p-1],c2=dl[i-p-2];dl[i]=.997*(.5*(a*(1-fr)+b2*fr)+.5*(b2*(1-fr)+c2*fr))}d[i]=dl[i]*Math.min(1,(N-i)/4000)}bufs[m]=b}
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[m];g.gain.value=v;s.connect(g).connect(ac.destination);s.start(t);playing.push(s)};
-let playing=[];
-const stop=()=>{timers.forEach(clearTimeout);timers=[];playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'))};
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[m];g.gain.value=v;s.connect(g).connect(ac.destination);s.start(t);ends=Math.max(ends,t+2.2);playing.push(s)};
+let playing=[],ends=0;const ringing=()=>playing.length&&ac.currentTime<ends;
+const stop=()=>{timers.forEach(clearTimeout);timers=[];playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];ends=0;document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'))};
 const play=(seq,gap)=>{stop();try{ac=ac||new AudioContext;ac.resume()}catch(e){return}const t0=ac.currentTime+.06;seq.forEach(([i,f],k)=>{const m=midi(i,f);pluck(m,t0+k*gap);const pr=S.cfg.strings[i].pair;if(pr)pluck(m+(pr==2?12:0),t0+k*gap+.012,.3);
  timers.push(setTimeout(()=>{if(gap>.1)document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));const e=document.querySelector(`[data-k="${i}:${f}"]`);if(e){e.classList.add('hit');timers.push(setTimeout(()=>e.classList.remove('hit'),Math.max(260,gap*1000)))}},60+k*gap*1000))})};
 /* ---- pdf: each page is painted on a canvas, then wrapped as a JPEG in a small PDF ---- */
@@ -897,7 +908,7 @@ const savePdf=async()=>{const o={};['chord','prog','scale','both','mine','cards'
  if(!['chord','prog','scale','both','mine','cards','meas'].some(k=>o[k])){$('omsg').textContent='Choose at least one thing to include.';return}
  const b=$('mkpdf');b.disabled=true;$('omsg').textContent='Making the PDF…';
  try{const data=await makePdf(o),filename=`${S.cfg.name} ${S.layer=='prog'?chs().map(x=>x.name).join(' '):S.layer=='mine'&&!ownCur()?.id?'my shape':cName()}`.replace(/♯/g,' sharp').replace(/♭/g,' flat').replace(/[^\w ()-]+/g,' ').trim()+'.pdf';
-  if(saver)await saver.save({filename,data});else if(online)throw{code:'unavailable'};else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+  if(saver)await saver.save({filename,data});else if(online)throw{code:'unavailable'};else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();saving=Date.now()+9e3;setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
   $('omsg').textContent='';$('pdf').close();toast('PDF saved. Open it to print',null)}
  catch(e){$('omsg').textContent=e?.code=='declined'?'PDF not saved.':e?.code=='rate_limited'?'A save is already waiting. Try again in a moment.':e?.code?'This view can’t save files. Open the page on claude.ai in a browser and try again.':'The PDF could not be made. Try fewer items.'}
  b.disabled=false};
@@ -988,9 +999,19 @@ const present=on=>{mark(on);$('present-status').textContent=on?'Presentation mod
 $('present').addEventListener('click',()=>present(!presenting()));
 document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code=='KeyP'){e.preventDefault();present(!presenting())}else if(e.key=='Escape'&&!document.querySelector('dialog[open]')&&e.target.id!='on'){if(pickShut(true))return;if(!$('setup').hidden)setup(false);else if(presenting())present(false)}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&presenting())present(false)});
-fitScreen();if(new URLSearchParams(location.search).get('present')=='1')mark(true);
+/* What was open before the page loaded itself again, see the end of this script */
+const BACK='fretboard-explorer-back',back=(()=>{try{const b=JSON.parse(sessionStorage.getItem(BACK));sessionStorage.removeItem(BACK);if(b?.draft)draft=b.draft;return b}catch(e){return null}})();
+fitScreen();if(back?back.present:new URLSearchParams(location.search).get('present')=='1')mark(true);
 const boot=h=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}const s=h&&h.cfg?h:old;if(s&&s.cfg&&Array.isArray(s.cfg.strings)){S={...S,...s};upgrade(S.cfg);if(S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==3)S.cfg=mk(INST.find(i=>i.id=='dul5'));if(!s.v&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.len==27)S.cfg.len=25;if((s.v||0)<3&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==5)S.cfg.strings.forEach((x,i)=>x.off=i<2);if(s.flip){INST.forEach(i=>S.flips[i.id]=true)}delete S.flip;if((s.v||0)<4)delete S.flips.dul3;S.v=4;S.presets.forEach(upgrade)}followScale();compute();if(!s)nearShape();draw();let was='';const ro=new ResizeObserver(()=>{if($('board').hidden)return;const fit=root.dataset.fit,now=[$('scroll').clientWidth,fit,fit&&$('main').clientHeight,fit&&$('bar').offsetHeight].join();if(now!=was){was=now;neck();reveal()}});for(const k of['scroll','main','bar'])ro.observe($(k))};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+/* ---- opened from an iPad's home screen ---- */
+/* There Safari takes the status bar's color from #topedge only until the first touch, then keeps it until the page loads again (a phone goes on reading it). So when the theme no longer matches the bar, the page loads itself again and reopens what was open. It first waits for sound, typing, a message, the instrument list, a dialog or a PDF being saved, and stays as it is when nothing can be stored or the site can't be reached. */
+if($('topedge').className&&Math.min(screen.width,screen.height)>=600){let bar='',wait;const color=()=>getComputedStyle($('topedge')).backgroundColor,off=()=>bar&&color()!=bar&&!document.hidden,
+ busy=()=>tour.length||ringing()||Date.now()<saving||$('pick').open||!$('toast').hidden||document.fullscreenElement||document.querySelector('dialog[open],.hit')||document.activeElement?.matches('input:not([type=checkbox],[type=range])'),
+ match=(ms=400)=>{clearTimeout(wait);if(off())wait=setTimeout(async()=>{if(busy())return match(1000);try{if(!(await fetch(location.href,{method:'HEAD',cache:'no-store'})).ok)return}catch(e){return}if(!off())return;if(busy())return match(1000);try{localStorage.getItem(TKEY);sessionStorage.setItem(BACK,JSON.stringify({present:presenting(),setup:!$('setup').hidden,draft}))}catch(e){return}location.reload()},ms)};
+ for(const t of['pointerdown','keydown','click'])addEventListener(t,()=>bar||=color(),true);
+ $('theme').addEventListener('click',()=>match());matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>match());document.addEventListener('visibilitychange',()=>match());
+ if(back?.setup)setup(true)}
 /* Installed as a desktop app from Claude, the page gives the app its icon: the tab icon, with the margin Mac icons have */
 (async()=>{const d=await window.claude?.use?.('desktop'),l=document.querySelector('link[rel=icon]');if(!d?.app?.dock||!l)return;const im=new Image,c=document.createElement('canvas');im.src=l.href;await im.decode();c.width=c.height=512;c.getContext('2d').drawImage(im,50,50,412,412);await d.app.dock.setIcon(c.toDataURL('image/png'))})().catch(e=>console.warn('App icon not set:',e));
 if(location.protocol=='file:'||location.hostname=='localhost')window.__t={get GR(){return GR},chs,families,change,grip,as,inversions,group,groups,get INV(){return INV},identify,get OWN(){return OWN},get E(){return E},lap,known,finger,walk,rig,hold,BOOK,INST,CH,SC,mk,search,routes,fretList,semi,eff,searchUsed,capoFrets,capo5Frets,get R(){return R},get shapes(){return shapes},midi,get S(){return S}};
