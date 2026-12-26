@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fretboard Explorer</title>
+<meta name="description" content="Find playable chord shapes up the neck of guitar, ukulele, bass, mandolin, fiddle, banjo and dulcimer, follow scale paths, and build shapes of your own.">
+<meta name="claude:search" content="An interactive fretboard for guitar, dobro, ukulele, bass guitar, upright bass, mandolin, fiddle, banjo, long-neck banjo and mountain dulcimer. Pick a chord to see playable shapes with fingerings up a horizontal neck, trace full, pentatonic and blues scale routes, tap in your own shape and slide it up the neck, choose which strings chords use, change strings, tuning, capo, frets and scale length, save three presets, switch labels between note names and scale degrees, and export views as a printable PDF. A chord finder and scale visualizer with a wooden neck in a bordered card on an off-white or near-black page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 64 64'%3E%3ClinearGradient id='w' x2='0' y2='1'%3E%3Cstop stop-color='%2354301f'/%3E%3Cstop offset='1' stop-color='%233a1f14'/%3E%3C/linearGradient%3E%3Crect width='64' height='64' rx='14.4' fill='url(%23w)'/%3E%3Cpath d='M8 0v64M32 0v64M56 0v64' stroke='%23d8d6cd' stroke-width='1.8'/%3E%3Cpath d='M0 16h64M0 32h64M0 48h64' stroke='%23e6e5df' stroke-width='1.3'/%3E%3Cpath d='M20 16v16l24 16' fill='none' stroke='%23fab219' stroke-opacity='.65' stroke-width='17' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cg stroke='%23fff' stroke-width='1.8'%3E%3Ccircle cx='20' cy='16' r='6.8' fill='%23f07a45'/%3E%3Ccircle cx='20' cy='32' r='6.8' fill='%232fbd8a'/%3E%3Ccircle cx='44' cy='48' r='6.8' fill='%23fab219'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="img/fretboard-app-icon-512px.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<script>{/* the saved theme goes on before the page draws, so it doesn't flash */const r=document.documentElement;r.dataset.given=r.dataset.theme||'';try{const t=localStorage.getItem('fretboard-explorer-theme');if(t=='light'||t=='dark')r.dataset.theme=t}catch(e){}}</script>
+<style>
+/* ---------- Tokens: shared with the other Instrumental Teaching pages (light, dark) ---------- */
+:root{color-scheme:light dark;
+--page:light-dark(#f9f9f7,#0d0d0d);--surface:light-dark(#fcfcfb,#1a1a19);--surface-2:light-dark(#f3f2ee,#232321);
+--text-primary:light-dark(#0b0b0b,#fff);--text-secondary:light-dark(#52514e,#c3c2b7);--text-muted:light-dark(#6f6d68,#9a988f);
+--grid:light-dark(#e1e0d9,#2c2c2a);--border:light-dark(#0b0b0b1a,#ffffff1a);--border-strong:var(--text-muted);
+--accent:light-dark(#2670cc,#3987e5);--accent-ink:light-dark(#fff,#0b0b0b);
+--series-a:light-dark(#149a6a,#199e70);--series-b:light-dark(#eb6834,#d95926);--series-c:light-dark(#2a78d6,#3987e5);
+--critical-text:light-dark(#c22f2f,#ef6a63);--radius:12px;
+/* Typefaces from the Progression Lab, each with a system fallback */
+--font:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+--font-display:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
+--font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+/* This page: neck parts that sit on the card, not on the wood */
+--neck-edge:light-dark(#cdbf9c,#efe6cf);--neck-nut:light-dark(#b9a77d,#f7f1e1);--neck-half:light-dark(#b5461b,#f0834f);--pick:#fab219;
+--hit:2.25rem;--chip:1.9rem}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(pointer:coarse){:root{--hit:2.75rem;--chip:2.5rem}}
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+@media(min-width:1600px) and (min-height:900px){html{font-size:112.5%}}
+@media(min-width:2200px) and (min-height:1200px){html{font-size:125%}}
+body{margin:0;background:var(--page);color:var(--text-primary);font:.9375rem/1.5 var(--font);overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance}p{margin:0}
+h1{font:700 2.6rem/1.1 var(--font-display);letter-spacing:-.02em}
+h2{font:700 1.4rem/1.2 var(--font-display);letter-spacing:-.005em}
+h3{font-size:1rem;font-weight:600;margin-bottom:10px}
+a{color:var(--text-secondary)}
+[hidden]{display:none!important}
+:is(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:16px;top:-100px;padding:8px 12px;background:var(--accent);color:var(--accent-ink);border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:16px;z-index:10;outline:2px solid var(--text-primary);outline-offset:2px}
+/* ---------- Controls ---------- */
+button,select,input{font:inherit;color:inherit}
+button{min-height:var(--hit);padding:5px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text-primary);font-weight:600;line-height:1.25;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(.97)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button.ghost{background:transparent;font-weight:500;font-size:.85rem;color:var(--text-secondary);white-space:nowrap}
+button.ghost[aria-pressed=true]{background:var(--text-primary);color:var(--surface);border-color:transparent}
+select,input{min-height:var(--hit);padding:4px 8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text-primary);max-width:100%}
+input[type=checkbox]{min-height:0;width:1.1rem;height:1.1rem;margin:0;flex:none;accent-color:var(--accent)}
+input[type=range]{border:0;padding:0;background:none;accent-color:var(--accent)}
+@media(pointer:coarse){select,input{font-size:1rem}}
+/* pills: the chosen one is filled */
+.chips,.roots{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button,.roots button{min-height:var(--chip);padding:3px 12px;border-radius:999px;background:var(--surface);color:var(--text-secondary);font-size:.85rem}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--border);border-radius:1.4rem}
+.seg button{border-color:transparent}
+/* Not on the selected one, whose text would vanish; and only with a real pointer, as a touch screen keeps the hover after a tap */
+@media(hover:hover){:is(.chips,.seg,.roots) button:hover:not(:disabled,[aria-pressed=true]){background:var(--surface-2);filter:none}}
+:is(.chips,.seg,.roots) button[aria-pressed=true]{background:var(--text-primary);color:var(--surface);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.f{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text-secondary)}
+.lb{font-size:.9rem;font-weight:600}
+.step{display:flex;flex-wrap:wrap;gap:6px}.step button{flex:none;width:var(--hit);padding:0;font-size:1.15rem}.step output{min-width:2.75rem;align-self:center;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.step button.w{width:auto;padding:0 12px;font-size:inherit}
+/* ---------- Header ---------- */
+.site-header,main,.site-footer{padding-inline:24px}
+.site-header{padding-block:28px 14px}
+.title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.eyebrow{margin-bottom:6px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
+.title-rule{display:flex;gap:4px;width:260px;max-width:100%;margin-top:12px}
+.title-rule span{flex:1;height:5px;border-radius:1px;background:var(--series-a)}
+.title-rule span:nth-child(2){background:var(--series-b)}.title-rule span:nth-child(3){background:var(--series-c)}
+.lede{margin-top:10px;color:var(--text-secondary);max-width:72ch}
+.present-hint{display:none}
+/* ---------- Cards: a solid frame for what you set or watch, dashed for results ---------- */
+main{display:grid;gap:16px}
+.card{background:var(--surface);border:2px solid var(--text-muted);border-radius:var(--radius);padding:18px 20px}
+.card.results{border-style:dashed}
+.toolbar{display:grid;gap:10px}
+.toolbar .lb{flex:0 0 5.6rem}.toolbar .chips{flex:1}
+.roots{display:grid;grid-template-columns:repeat(12,minmax(2.5rem,1fr));flex:1 1 30rem;max-width:44rem}
+.roots button{padding:0;font-weight:600}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-sub{margin-top:4px;color:var(--text-secondary)}
+.note{color:var(--text-secondary);font-size:.875rem;max-width:80ch}.note+.note{margin-top:8px}
+/* ---------- The neck ---------- */
+#stage{margin-block:14px}
+#scroll{overflow-x:auto}#scroll.pan{cursor:grab}#scroll.held,#scroll.held *{cursor:grabbing!important}
+#neck{display:block;user-select:none;-webkit-user-select:none}.nk{position:relative;width:max-content}
+#neck text{font:700 13px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tn{position:absolute;width:2.5rem;display:grid;place-items:center;cursor:pointer}
+.tn span{display:flex;align-items:center;justify-content:center;gap:3px;width:2.5rem;height:1.75rem;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);font-size:.875rem;font-weight:600;line-height:1}
+.tn span::after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:4px}
+@media(hover:hover){.tn:hover span{background:var(--surface-2)}}.tn:focus-within span{outline:2px solid var(--accent);outline-offset:1px}
+.tn select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+[data-k],[data-go],[data-at],[data-cell],[data-gk]{cursor:pointer}
+[data-k].hit circle{stroke:var(--pick);stroke-width:6}@media(hover:hover){[data-cell]:hover{fill:#fab21955}}
+/* ---------- Under the neck ---------- */
+.bar{display:grid;gap:14px}
+.part{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--grid)}
+.end{margin-left:auto}
+.now{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:.9rem;color:var(--text-secondary)}
+.now b{font:700 1.5rem/1.2 var(--font-display);color:var(--text-primary)}
+/* Bodoni Moda has no sharp or flat sign, so those use the text font */
+.now b i{font:600 .84em/1 var(--font)}
+.tab{font-family:var(--font-mono);font-weight:600;color:var(--text-primary)}
+.tones{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.875rem}
+.tones span{display:inline-flex;align-items:center;gap:6px}
+.tones span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--key);box-shadow:0 0 0 1px var(--text-muted)}
+.tones .out::before{background:none;box-shadow:none;border:1.5px dashed var(--text-muted)}
+#pch button{border:2px solid var(--c)}#pch button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:#0b0b0b}#pch button[aria-pressed=true] .tab{color:inherit}
+.kept{display:inline-flex;max-width:100%}
+.kept button,.kept input{border:1px solid var(--border-strong);border-radius:0;background:var(--surface);overflow-wrap:anywhere}
+.kept>*+*{margin-left:-1px}.kept>:first-child{border-radius:8px 0 0 8px}.kept>:last-child{border-radius:0 8px 8px 0}
+.kept input{width:12.5rem}.kept button.t{padding:0 12px;flex:none}.kept button:last-child:not(.t){min-width:var(--hit);padding:0;font-size:1.15rem}
+/* ---------- Shapes ---------- */
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.6rem,1fr));gap:10px;margin-top:14px}
+#cards button[data-shape],#cards button[data-at],#cards button[data-gi]{display:grid;gap:4px;align-content:start;padding:10px;text-align:left;font-weight:400;border-radius:10px;background:var(--surface-2)}
+#cards button[aria-pressed=true]{outline:2px solid var(--text-primary);outline-offset:1px;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#cards button[aria-pressed=true]:focus-visible{outline:3px solid var(--accent)}
+#cards svg{width:100%;height:auto;display:block}
+#cards text{font:600 13px var(--font);fill:currentColor;text-anchor:middle;dominant-baseline:central}
+#cards strong{font-weight:600}#cards small{font-size:.82rem;color:var(--text-secondary)}
+#cards .also{grid-column:1/-1;margin-top:14px}#cards .also h3{margin-bottom:4px}
+#cards.groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,29rem),1fr));gap:26px 30px}
+.trio{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-bottom:8px}
+.empty{grid-column:1/-1;display:grid;gap:12px;justify-items:start;padding:18px 20px;background:var(--surface-2);border-radius:10px}
+.empty button{background:var(--surface)}
+/* ---------- Setup ---------- */
+.set{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:18px}
+.str{display:grid;grid-template-columns:4.5rem var(--hit) minmax(4.6rem,1fr) var(--hit) minmax(6.9rem,1.2fr) minmax(5.75rem,1fr) var(--hit);gap:6px;align-items:center;margin-bottom:6px}
+.str b{font-weight:600}.str button{padding:0;font-size:1.15rem}.str select{padding:0 6px;width:100%}
+.str.h{font-size:.82rem;color:var(--text-secondary);margin-bottom:2px}
+.opts{display:grid;gap:10px;margin-bottom:26px}
+.opts label{display:grid;grid-template-columns:9.4rem minmax(0,1fr);align-items:center;gap:10px;font-weight:600}
+.opts :is(select,input){font-weight:400}
+.opts label.c{grid-template-columns:1.1rem 1fr;font-weight:400}
+#exrow{display:grid;grid-template-columns:9.4rem minmax(0,1fr);gap:10px}#exl{line-height:var(--chip);font-weight:600}#exrow details{margin:0}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;margin-bottom:8px}
+details{margin:10px 0 18px}summary{cursor:pointer;font-weight:600;color:var(--text-secondary);padding-block:8px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums;margin-bottom:10px}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid)}.scroll{overflow-x:auto}th{color:var(--text-secondary);font-weight:600}th:first-child,td:first-child{text-align:left}td{font-family:var(--font-mono)}
+/* ---------- PDF box and messages ---------- */
+dialog{width:min(440px,calc(100vw - 32px));padding:22px 24px;border:2px solid var(--text-muted);border-radius:var(--radius);background:var(--surface);color:var(--text-primary)}
+dialog::backdrop{background:#0009}dialog[open]{display:grid;gap:14px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 4px}fieldset label.f{display:flex;min-height:2.1rem}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);padding:8px 10px 8px 18px;border-radius:10px;background:var(--text-primary);color:var(--surface);z-index:9}
+#toast button{background:var(--surface);color:var(--text-primary)}
+/* ---------- Footer and the "from Instrumental Teaching" seal (brand kit: music version, at least 180px wide) ---------- */
+.site-footer{padding-block:18px 32px;font-size:.8rem;color:var(--text-muted)}
+.brand-seal{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap;vertical-align:middle;margin-left:.5em}
+.brand-seal img{height:1.375rem;width:auto;display:block}.brand-seal .brand-dark{display:none}
+:root[data-theme=dark] .brand-light{display:none}:root[data-theme=dark] .brand-seal .brand-dark{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand-light{display:none}:root:not([data-theme=light]) .brand-seal .brand-dark{display:block}}
+/* ---------- Smaller screens ---------- */
+@media(max-width:900px){.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.site-header,main,.site-footer{padding-inline:16px}.site-header{padding-block:20px 12px}.eyebrow{display:none}.title-row{flex-wrap:wrap;gap:12px}h1{font-size:min(2rem,7.3vw)}.title-rule{width:200px;margin-top:8px}
+:root{--chip:2.25rem}.chips button,.seg button{padding:3px 9px;font-size:.8rem}.toolbar{gap:8px}.toolbar .row{gap:4px 12px}
+.card{padding:14px}.toolbar .lb{flex-basis:100%}.toolbar .chips{flex-basis:100%}.roots{grid-template-columns:repeat(6,1fr);flex-basis:100%}
+.end{margin-left:0}
+.str{grid-template-columns:3.25rem var(--hit) minmax(0,1fr) var(--hit) var(--hit);padding-bottom:8px}.str.h{display:none}.str>:nth-child(7){grid-area:1/5}.str>:nth-child(5){grid-column:1/4;grid-row:2}.str>:nth-child(6){grid-column:4/6;grid-row:2}
+.opts label,#exrow{grid-template-columns:7.4rem minmax(0,1fr)}.slot{grid-template-columns:1fr 1fr 1fr}.slot input{grid-column:1/-1}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ---------- Presentation mode: larger text and controls for projecting ---------- */
+html[data-present] :is(.eyebrow,.lede,.site-footer){display:none}
+html[data-present] .present-hint{display:block;margin-top:12px;color:var(--text-secondary)}
+@media(min-width:900px){html[data-present]{font-size:125%;--chip:2.2rem;--text-secondary:light-dark(#3a3936,#d6d5cb);--text-muted:light-dark(#55534f,#b3b1a7);--grid:light-dark(#cfcdc4,#3a3a37);--series-a:light-dark(#0c8259,#22b07f);--series-b:light-dark(#bf4a1d,#e8672f);--series-c:light-dark(#1f66c4,#4a93ec)}
+html[data-present] :is(.site-header,main){padding-inline:32px}html[data-present] main{gap:20px}
+html[data-present] :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-width:3px;outline-offset:3px}}
+</style></head><body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="title-row"><div>
+<p class="eyebrow">Music Theory · Interactive</p>
+<h1>Fretboard Explorer</h1>
+<div class="title-rule" aria-hidden="true"><span></span><span></span><span></span></div>
+<p class="lede">Find playable chord shapes up the neck, follow scale paths, and build shapes of your own.</p>
+<p class="present-hint">Alt + Shift + P toggles · Esc exits</p></div>
+<div class="header-actions"><button id="theme" class="ghost" type="button" title="Switch between automatic, light and dark colors">Theme: auto</button><button id="present" class="ghost" type="button" aria-pressed="false" title="Larger text and controls for projecting. Escape exits.">Present</button></div>
+</div></header>
+<main id="main">
+<section class="card" aria-labelledby="nh"><h2 id="nh" class="visually-hidden">Fretboard</h2>
+<div class="toolbar">
+<div class="row"><span class="lb" id="il">Instrument</span><div class="chips" id="inst" role="group" aria-labelledby="il"></div></div>
+<div class="row"><span class="lb" id="ml">My presets</span><div class="chips" id="mine" role="group" aria-labelledby="ml"></div></div>
+<div class="row"><span class="lb" id="rl">Chord</span><div class="roots" id="roots" role="group" aria-label="Chord root"></div>
+<select id="qual" aria-label="Chord type"></select></div></div>
+<div id="stage"><div id="scroll" tabindex="0" role="region" aria-label="Fretboard, scrolls sideways"><div class="nk"><svg id="neck" role="img"></svg><div id="tunes" role="group" aria-label="String tuning"></div></div></div></div>
+<div class="bar">
+<div class="row"><div class="seg" id="layer" role="group" aria-label="Show on the neck"></div>
+<label class="f">Labels <select id="lab"></select></label><label class="f" id="dkl">in the key of <select id="dkey"></select></label>
+<label class="f" id="cpl">Capo <select id="capo"></select></label><label class="f" id="c5l"><span id="c5t">5th string capo</span> <select id="capo5"></select></label><button data-a="match" id="match">Match neck capo</button><div class="tones" id="tones"></div><button data-a="pdf" id="pdfb" class="end">Save as PDF</button></div>
+<div class="part" id="chordbar"><div class="now" id="now" aria-live="polite"></div>
+<div class="row"><div class="seg" id="view" role="group" aria-label="Which chord shapes"></div><label class="f" id="grpl">On <select id="grp"></select></label></div>
+<div class="row" id="uses"><label class="f">Chord strings <select id="uset"></select></label><div class="chips" id="use" role="group" aria-label="Strings used for chords"></div></div>
+<div class="row"><button data-a="prev" aria-label="Previous shape">‹ Previous</button><button data-a="next" aria-label="Next shape">Next ›</button><button class="go" data-a="strum">Play chord</button><button data-a="oseed" id="oseed">Edit this shape</button>
+<label class="f"><input type="checkbox" id="along"> Other shapes up the neck</label><label class="f"><input type="checkbox" id="all"> Every chord tone</label><label class="f"><input type="checkbox" id="near"> Stay near the last chord</label></div></div>
+<div class="part" id="progbar"><div class="now" id="pnow" aria-live="polite"></div>
+<div class="row"><div class="seg" id="pset" role="group" aria-label="Which chord shapes to group"></div><label class="f" id="pgrl">On <select id="pgrp"></select></label></div>
+<div class="chips" id="pch" role="group" aria-label="Chords in this group"></div>
+<div class="row"><button data-a="prev">‹ Previous group</button><button data-a="next">Next group ›</button><button class="go" data-a="gplay" id="gplay">Play group</button><label class="f"><input type="checkbox" id="palong"> Show the other chords</label></div></div>
+<div class="part" id="ownbar"><div class="now" id="onow" aria-live="polite"></div>
+<div class="row" id="ofr" role="group" aria-label="Fret for each string"></div>
+<div class="row"><button data-a="oprev" id="oprev">‹ Down the neck</button><button data-a="onext" id="onext">Up the neck ›</button><button class="go" data-a="strum" id="ostrum">Play chord</button><button data-a="osave" id="osave">Save shape</button><button data-a="oother" id="oother"></button><button data-a="oclear" id="oclear">Clear</button>
+<label class="f" id="okl"><input type="checkbox" id="okeep"> Keep open strings open as it moves</label></div>
+<p class="note">Tap the neck to place a note, and tap it again to mute that string. Tap a chord name above the neck to jump to that copy.</p>
+<div class="row" id="osv"><b class="lb">Saved shapes</b><div class="row" id="osl"></div></div></div>
+<div class="part" id="scalebar"><div class="now" id="snow" aria-live="polite"></div>
+<div class="row"><label class="f">Key <select id="sroot"></select></label><div class="seg" id="mode" role="group" aria-label="Major or minor key"></div><div class="seg" id="fam" role="group" aria-label="Scale family"></div>
+<label class="f">All scales <select id="scale"></select></label><label class="f">Notes shown <select id="back"></select></label></div>
+<div class="row"><div class="seg" id="route" role="group" aria-label="Scale path"></div>
+<span class="row" id="rstep"><button data-a="rprev" aria-label="Previous path">‹ Lower</button><button data-a="rnext" aria-label="Next path">Higher ›</button></span>
+<button class="go" data-a="run">Play scale</button><label class="f">Speed <input type="range" id="bpm" min="60" max="240" step="10" style="width:7rem"></label></div></div>
+</div></section>
+<section class="card results" id="shapes" aria-labelledby="sh1"><div class="head"><div><h2 id="sh1">Chord Shapes</h2><p class="card-sub" id="sh2"></p></div><div class="row" id="shctl"><label class="f">Lowest note <select id="low"></select></label><button data-a="more" id="more"></button></div></div><p class="note" id="ivn"></p><p class="note" id="fkey"></p><div id="cards"></div></section>
+<section class="card" id="setup" aria-labelledby="su"><div class="head"><h2 id="su">Instrument Setup</h2><button data-a="reset" id="reset">Reset</button></div>
+<p class="note" id="inote"></p>
+<div class="set"><div><h3>Strings and tuning</h3>
+<div class="opts" style="margin-bottom:14px"><label>Tuning <select id="tuning"></select></label>
+<label for="x1">Strings <span class="step"><button id="x1" data-a="sdel" aria-label="Remove lowest string">−</button><output id="scount"></output><button id="x2" data-a="sadd" aria-label="Add a lower string">+</button><button id="x3" data-a="saddh" class="w">Add higher string</button></span></label></div>
+<div class="str h"><span>String</span><span></span><span>Open note</span><span></span><span>Pair</span><span>Starts at</span><span></span></div>
+<div id="strs"></div><div style="margin-top:26px"><h3>My presets</h3><div id="slots"></div><p class="note">Presets save the strings, chord strings, tuning, capo, frets, scale length and playing settings. They stay in this browser.</p></div></div>
+<div><h3>Neck and playing</h3><div class="opts">
+<label for="y1">Frets <span class="step"><button id="y1" data-a="fdel" aria-label="Fewer frets">−</button><output id="fcount"></output><button id="y2" data-a="fadd" aria-label="More frets">+</button></span></label>
+<label>Fret layout <select id="layout"><option value="chrom">Chromatic</option><option value="dia">Diatonic (dulcimer)</option><option value="none">Fretless</option></select></label>
+<div id="exrow"><b id="exl">Extra frets</b><div><div class="chips" id="ex" role="group" aria-labelledby="exl"></div><details id="exd"><summary>Less common extra frets</summary><div class="chips" id="ex2" role="group" aria-label="Less common extra frets"></div></details></div></div>
+<label for="len">Scale length <span class="step"><input id="len" type="number" inputmode="decimal" min="5" max="60" step="any" style="width:7rem"><select id="unit" aria-label="Unit"><option value="in">inches</option><option value="mm">mm</option></select></span></label>
+<label>Played with <select id="play"><option value="finger">Fingers</option><option value="bar">Slide bar</option><option value="bow">Bowed double stops</option></select></label>
+<label>Longest stretch <select id="reach"></select></label>
+<label class="c"><input type="checkbox" id="partial"> Allow shapes with notes left out</label>
+<label class="c"><input type="checkbox" id="flip"> Put the low string on top</label>
+<label class="c"><input type="checkbox" id="lefty"> Left-handed neck</label></div>
+<h3>Fret positions</h3><p class="note" id="lnote"></p><details id="fd"><summary>Measurements from the nut</summary><div class="scroll"><table><thead><tr><th id="fh">Fret</th><th>From nut</th><th>From previous</th></tr></thead><tbody id="ft"></tbody></table></div><button data-a="copy" id="copy">Copy measurements</button></details>
+</div></div></section>
+</main>
+<footer class="site-footer">Fretboard Explorer, an interactive chord and scale finder; all sound is generated in the browser.
+<span class="brand-seal">from <a href="https://instrumentalteaching.com/"><img class="brand-light" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-10 -97 1053.62 124%22 width=%222107%22 height=%22248%22 role=%22img%22 aria-labelledby=%22t%22%3E%3Ctitle id=%22t%22%3EInstrumental Teaching one-line logo and seal%3C/title%3E%3Cdefs%3E%3CclipPath id=%22O1musick%22%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform=%22translate(-8 -95) scale(1)%22%3E%3Cpath d=%22M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%228.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22 fill=%22%23c0561f%22/%3E%3C/g%3E%3Cg transform=%22translate(118.72 0)%22%3E%3Cg transform=%22translate(5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -64.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(26 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(77 0)%22%3E%3Cpath d=%22M31 -44.5 L13.5 -44.5 Q5.5 -44.5 5.5 -36.5 L5.5 -33 Q5.5 -25 13.5 -25 L24 -25 Q32 -25 32 -17 L32 -13.5 Q32 -5.5 24 -5.5 L5.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(122 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(161.5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L25 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(199 0)%22%3E%3Cpath d=%22M5.5 -44.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.5 -44.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(251 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L21 -44.5 Q31 -44.5 31 -34.5 L31 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31 -44.5 L46.5 -44.5 Q56.5 -44.5 56.5 -34.5 L56.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(322 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(374 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(424 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(462.5 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(515 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(670.72 0)%22%3E%3Cg transform=%22translate(2 0)%22%3E%3Cpath d=%22M5.5 -64.5 L40.5 -64.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M23 -64.5 L23 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(40 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(91 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(142.5 0)%22%3E%3Cpath d=%22M34 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L34 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(191 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(245.7 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-2.7 -64.5 a8.2 8.2 0 1 0 16.4 0 a8.2 8.2 0 1 0 -16.4 0 Z M2 -64.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z%22 fill=%22%23c0561f%22 fill-rule=%22evenodd%22/%3E%3C/g%3E%3Cg transform=%22translate(269.4 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(320.4 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 5 Q37 17 25 17 L8 17%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="Instrumental Teaching" width="187" height="22"><img class="brand-dark" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-10 -97 1053.62 124%22 width=%222107%22 height=%22248%22 role=%22img%22 aria-labelledby=%22t%22%3E%3Ctitle id=%22t%22%3EInstrumental Teaching one-line logo and seal, for dark backgrounds%3C/title%3E%3Cdefs%3E%3CclipPath id=%22O2musick%22%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform=%22translate(-8 -95) scale(1)%22%3E%3Cpath d=%22M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%228.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22 fill=%22%23e8672f%22/%3E%3C/g%3E%3Cg transform=%22translate(118.72 0)%22%3E%3Cg transform=%22translate(5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -64.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(26 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(77 0)%22%3E%3Cpath d=%22M31 -44.5 L13.5 -44.5 Q5.5 -44.5 5.5 -36.5 L5.5 -33 Q5.5 -25 13.5 -25 L24 -25 Q32 -25 32 -17 L32 -13.5 Q32 -5.5 24 -5.5 L5.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(122 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(161.5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L25 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(199 0)%22%3E%3Cpath d=%22M5.5 -44.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.5 -44.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(251 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L21 -44.5 Q31 -44.5 31 -34.5 L31 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31 -44.5 L46.5 -44.5 Q56.5 -44.5 56.5 -34.5 L56.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(322 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(374 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(424 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(462.5 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(515 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(670.72 0)%22%3E%3Cg transform=%22translate(2 0)%22%3E%3Cpath d=%22M5.5 -64.5 L40.5 -64.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M23 -64.5 L23 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(40 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(91 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(142.5 0)%22%3E%3Cpath d=%22M34 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L34 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(191 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(245.7 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-2.7 -64.5 a8.2 8.2 0 1 0 16.4 0 a8.2 8.2 0 1 0 -16.4 0 Z M2 -64.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z%22 fill=%22%23e8672f%22 fill-rule=%22evenodd%22/%3E%3C/g%3E%3Cg transform=%22translate(269.4 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(320.4 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 5 Q37 17 25 17 L8 17%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="Instrumental Teaching" width="187" height="22"></a></span></footer>
+<p id="present-status" class="visually-hidden" role="status"></p>
+<dialog id="pdf" aria-labelledby="ph"><h2 id="ph">Save as PDF</h2><p class="note">Saves the current chord, key and instrument as pages you can print.</p>
+<fieldset><legend>Include</legend><label class="f"><input type="checkbox" id="o-chord"> Chord shapes on the neck</label><label class="f" id="o-pl"><input type="checkbox" id="o-prog"> Chord group on the neck</label><label class="f"><input type="checkbox" id="o-scale"> Scale path on the neck</label><label class="f"><input type="checkbox" id="o-both"> Both on one neck</label><label class="f"><input type="checkbox" id="o-mine"> My shape up the neck</label><label class="f"><input type="checkbox" id="o-cards"> Shape diagrams listed on the page</label><label class="f"><input type="checkbox" id="o-meas"> Fret measurements</label></fieldset>
+<label class="f"><input type="checkbox" id="o-white" checked> White neck, to save ink</label><label class="f">Paper <select id="o-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+<p id="omsg" role="status"></p><div class="row"><button class="go" id="mkpdf" data-a="mkpdf">Save PDF</button><button data-a="pdfx">Cancel</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),mod=(a,b)=>(a%b+b)%b,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---- theory ---- */
+const L='CDEFGAB',NAT=[0,2,4,5,7,9,11],SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const N2M=s=>{const m=s.match(/^([A-G])([#b]?)(\d)$/);return NAT[L.indexOf(m[1])]+(m[2]=='#')-(m[2]=='b')+12*(+m[3]+1)};
+const semi=d=>{const m=d.match(/^([b#]*)(\d+)$/),n=m[2]-1;return NAT[n%7]+12*Math.floor(n/7)+[...m[1]].reduce((a,c)=>a+(c=='#'?1:-1),0)};
+const pretty=d=>d.replace(/b/g,'♭').replace(/#/g,'♯');
+const spellWith=(root,degs)=>{let acc=0;const r=L.indexOf(root[0]),rp=NAT[r]+(root[1]=='♯')-(root[1]=='♭');const o=degs.map(d=>{const n=+d.replace(/\D/g,'')-1,l=(r+n)%7,a=mod(rp+semi(d)-NAT[l]+6,12)-6;acc+=Math.abs(a)+(Math.abs(a)>1?3:0);return L[l]+(a>0?'♯'.repeat(a):'♭'.repeat(-a))});return{names:o,acc}};
+const spell=(pc,degs)=>{const a=spellWith(FL[pc],degs),b=spellWith(SH[pc],degs);return(b.acc<a.acc||(pc==6&&b.acc==a.acc)?b:a).names};
+const CH=[['Major','','1 3 5'],['Minor','m','1 b3 5'],['Seventh','7','1 3 5 b7'],['Minor 7th','m7','1 b3 5 b7'],['Major 7th','maj7','1 3 5 7'],['Power chord','5','1 5'],['Sus 2','sus2','1 2 5'],['Sus 4','sus4','1 4 5'],['Seventh sus 4','7sus4','1 4 5 b7'],['Sixth','6','1 3 5 6'],['Minor 6th','m6','1 b3 5 6'],['Six nine','6/9','1 3 5 6 9'],['Added 9','add9','1 3 5 9'],['Minor added 9','m(add9)','1 b3 5 9'],['Ninth','9','1 3 5 b7 9'],['Minor 9th','m9','1 b3 5 b7 9'],['Major 9th','maj9','1 3 5 7 9'],['Eleventh','11','1 3 5 b7 9 11','1 b7 11'],['Thirteenth','13','1 3 5 b7 9 13','1 3 b7 13'],['Seventh flat 9','7♭9','1 3 5 b7 b9'],['Seventh sharp 9','7♯9','1 3 5 b7 #9'],['Diminished','dim','1 b3 b5'],['Diminished 7th','dim7','1 b3 b5 bb7'],['Half-diminished','m7♭5','1 b3 b5 b7'],['Augmented','aug','1 3 #5'],['Minor major 7th','m(maj7)','1 b3 5 7']].map(([n,s,d,e])=>{d=d.split(' ');return{n,s,d,ess:e?e.split(' '):d.length>3?d.filter(x=>x!='5'):d}});
+const SC=[['Major scale','1 2 3 4 5 6 7'],['Natural minor scale','1 2 b3 4 5 b6 b7'],['Major pentatonic','1 2 3 5 6'],['Minor pentatonic','1 b3 4 5 b7'],['Major blues','1 2 b3 3 5 6'],['Minor blues','1 b3 4 b5 5 b7'],['Mixolydian','1 2 3 4 5 6 b7'],['Dorian','1 2 b3 4 5 6 b7'],['Lydian','1 2 3 #4 5 6 7'],['Phrygian','1 b2 b3 4 5 b6 b7'],['Locrian','1 b2 b3 4 b5 b6 b7'],['Harmonic minor','1 2 b3 4 5 b6 7'],['Melodic minor','1 2 b3 4 5 6 7'],['Whole tone','1 2 3 #4 #5 b7'],['Diminished (whole-half)','1 2 b3 4 b5 b6 6 7'],['Diminished (half-whole)','1 b2 b3 3 b5 5 6 b7']].map(([n,d])=>({n,d:d.split(' ')}));
+const INK='#0b0b0b',COL={1:'#f07a45',3:'#fab219',5:'#2fbd8a',7:'#5b9ff0'},colOf=d=>COL[d.replace(/\D/g,'')]||'#a89ff0',PLAIN='#c3c2b7';
+/* ---- instruments: strings are listed low side first ---- */
+const I=(id,name,o)=>({id,name,frets:20,layout:'chrom',play:'finger',reach:3,skip:0,partial:false,bw:.4,wood:['#54301f','#3a1f14'],inlay:[3,5,7,9,12],pair:'',start:{},len:25.5,...o});
+const fifths={'Standard G D A E':'G3 D4 A4 E5','Cross A E A E':'A3 E4 A4 E5','G D G D':'G3 D4 G4 D5','A D A E':'A3 D4 A4 E5'};
+const fourths={'Standard E A D G':'E1 A1 D2 G2','Drop D':'D1 A1 D2 G2','Five string B E A D G':'B0 E1 A1 D2 G2','Six string B E A D G C':'B0 E1 A1 D2 G2 C3'};
+const gt={'Standard E A D G B E':'E2 A2 D3 G3 B3 E4','Drop D':'D2 A2 D3 G3 B3 E4','Half step down':'Eb2 Ab2 Db3 Gb3 Bb3 Eb4','D A D G A D':'D2 A2 D3 G3 A3 D4','Open G':'D2 G2 D3 G3 B3 D4','Open D':'D2 A2 D3 F#3 A3 D4','Open E':'E2 B2 E3 G#3 B3 E4','Seven string':'B1 E2 A2 D3 G3 B3 E4','Twelve string (six pairs)':'E2 A2 D3 G3 B3 E4'};
+const dul={'D A D (Mixolydian)':'D3 A3 D4','D A A (Ionian)':'D3 A3 A3','D A C (Aeolian)':'D3 A3 C4','D G D':'D3 G3 D4','C G C':'C3 G3 C4'};
+const box={len:27,flip:true,wood:['#7a4a2a','#5b3520'],inlay:[3,5,7,10,12,14],layout:'dia',extra:[6,13],frets:14,reach:5};
+const INST=[
+I('guitar','Guitar',{frets:22,skip:1,bw:2.5,tun:gt}),
+I('dobro','Dobro',{len:25,frets:19,play:'bar',partial:true,skip:4,bw:.6,tun:{'Open G (G B D G B D)':'G2 B2 D3 G3 B3 D4','Low bass G (D G D G B D)':'D2 G2 D3 G3 B3 D4','Open D':'D2 A2 D3 F#3 A3 D4','G6 (G B D G B E)':'G2 B2 D3 G3 B3 E4'},note:'Dobro shapes are straight bars and two-string slants, drawn on the fret line where the bar sits.'}),
+I('uke','Ukulele',{len:15,frets:15,reach:4,inlay:[5,7,10,12],tun:{'Standard G C E A':'G4 C4 E4 A4','Low G':'G3 C4 E4 A4','A D F♯ B':'A4 D4 F#4 B4','Baritone D G B E':'D3 G3 B3 E4'}}),
+I('bass','Bass guitar',{len:34,partial:true,skip:2,bw:2.5,stiff:.3,tun:fourths,note:'Bass guitar and upright bass share a tuning in fourths, so the notes sit in the same places. These are also the lowest four strings of a guitar.'}),
+I('upright','Upright bass',{len:41.5,layout:'none',partial:true,skip:2,bw:2.5,stiff:.6,no3:true,wood:['#33292a','#1f191a'],inlay:[],tun:{...fourths,'Solo F♯ B E A':'F#1 B1 E2 A2'},note:'Upright bass is tuned in fourths like a bass guitar, so the notes sit in the same places. Its string length is much longer, so wide shapes are left out low on the neck, where fingers 1 and 4 reach only a whole step. The thumb (T) joins in high on the neck. The thin lines mark where the notes fall; there are no frets.'}),
+I('mandolin','Mandolin',{len:13.875,nf:2,stiff:-.3,reach:5,pair:'uuuu',inlay:[3,5,7,10,12],tun:{...fifths,'Octave mandolin':'G2 D3 A3 E4'},note:'Mandolin and fiddle share a tuning in fifths, so they share shapes.'}),
+I('fiddle','Fiddle',{len:12.875,nf:2,stiff:-.3,hl:13.875/12.875,layout:'none',reach:5,wood:['#33292a','#1f191a'],inlay:[],tun:fifths,note:'Fiddle is tuned like a mandolin, so the shapes are the same. A bow sustains two strings at once: choose “Bowed double stops” to see just those. The thin lines mark where the notes fall; there are no frets.'}),
+I('banjo','Banjo',{len:26.25,frets:22,reach:4,skip:1,inlay:[3,5,7,10,12],start:{0:5},tun:{'Open G (g D G B D)':'G4 D3 G3 B3 D4','C (g C G B D)':'G4 C3 G3 B3 D4','Double C (g C G C D)':'G4 C3 G3 C4 D4','Sawmill (g D G C D)':'G4 D3 G3 C4 D4','Open D (f♯ D F♯ A D)':'F#4 D3 F#3 A3 D4','Tenor C G D A (4 string)':'C3 G3 D4 A4'},note:'The short fifth string starts at fret 5. It rings open when it fits the chord and is skipped when it doesn’t. Leave its capo off, or set it at any fret past the peg, wherever you have a spike.'}),
+I('longneck','Long-neck banjo',{len:32.2,frets:25,reach:4,skip:1,inlay:[3,5,7,10,12],shift:3,start:{0:8},tun:{'Open E (open G, three frets lower)':'E4 B2 E3 G#3 B3','A (C tuning, three frets lower)':'E4 A2 E3 G#3 B3','Double A (double C, three frets lower)':'E4 A2 E3 A3 B3','E sawmill (three frets lower)':'E4 B2 E3 A3 B3','Open B (open D, three frets lower)':'D#4 B2 D#3 F#3 B3'},note:'Three extra frets at the nut, so it is tuned three half steps below a standard banjo and the fifth string starts at fret 8. Leave the fifth string capo off, or set it at any fret past the peg. Put the neck capo on 3 and the fifth string capo on 11 to sound like a standard banjo in open G.'}),
+I('dul3','Dulcimer, 3 string',{...box,tun:dul,note:'Fret numbers follow dulcimer tab. Turn extra frets such as 1½ and 8½ on or off below, or change the fret layout to chromatic.'}),
+I('dul5','Dulcimer, 5 string',{...box,len:25,off:[0,1],layout:'chrom',frets:24,reach:4,skip:1,inlay:[3,5,7,9,12],tun:{'D A D A D':'D2 A2 D3 A3 D4','D A D A A':'D2 A2 D3 A3 A3','D G D G D':'D2 G2 D3 G3 D4','C G C G C':'C2 G2 C3 G3 C4'},note:'Five separate strings on a chromatic fretboard. The lower three cover the bass dulcimer range and the upper three the standard one, sharing the middle D. Chords use the high three strings to start with; switch to the low three, or any others, with “Chord strings” under the neck. The highest string is drawn at the bottom, nearest you, as it sits on your lap.'})];
+const mk=(I,tn=Object.keys(I.tun)[0])=>{const ms=I.tun[tn].split(' ').map(N2M),oct=/^Twelve/.test(tn);return{id:I.id,name:I.name,strings:ms.map((m,i)=>({m,start:/^Tenor/.test(tn)?0:I.start[i]||0,pair:oct?(i<4?2:1):I.pair[i]=='u'?1:0,off:!!I.off?.includes(i)})),frets:I.frets,shift:I.shift||0,capo:0,capo5:0,layout:I.layout,extra:[...(I.extra||[])],play:I.play,reach:I.reach,len:/^Baritone/.test(tn)?19:/^Octave/.test(tn)?21:/^Tenor/.test(tn)?23:I.len,partial:I.partial,skip:I.skip,bw:I.bw,drone:/^dul/.test(I.id),wood:I.wood,inlay:I.inlay}};
+const base=c=>INST.find(i=>i.id==c.id)||INST[0];
+/* ---- frets as semitones ---- */
+const physFrets=c=>{const o=[{s:0,l:'0'}];if(!c.layout.startsWith('dia')){for(let i=1;i<=c.frets;i++)o.push({s:i,l:''+i});return o}
+ const at=n=>12*Math.floor(n/7)+[0,2,4,5,7,9,10][n%7],ex=c.extra||[];for(let n=1;n<=c.frets;n++){if(ex.includes(n-1)&&at(n)-at(n-1)==2)o.push({s:at(n)-1,l:n-1+'½'});o.push({s:at(n),l:''+n})}return o};
+/* capo: a movable nut. eff() returns the instrument as heard, with frets counted from the capo */
+const num=l=>parseFloat(l.replace('½','.5')),lab2=x=>x%1?Math.floor(x)+'½':''+x;
+const fretList=c=>{const P=physFrets(c),k=c.cap||0;if(!k)return P;const z=num(P.find(f=>f.s==k).l);return P.filter(f=>f.s>=k).map(f=>({s:f.s-k,l:lab2(num(f.l)-z)}))};
+const peg=c=>{const a=c.strings.map(s=>s.start).filter(Boolean);return a.length?Math.min(...a):0};
+const capoFrets=c=>{if(c.layout=='none')return[];const P=physFrets(c),top=peg(c)||(c.id=='banjo'?5:12);return P.filter((f,i)=>i&&f.s<=top&&i<P.length-4&&!/½/.test(f.l))};
+const capo5Frets=c=>{const g=peg(c);return g&&c.layout!='none'?physFrets(c).filter((f,i,P)=>f.s>g&&i<P.length-1&&!/½/.test(f.l)):[]};
+const eff=c=>{const k=c.capo||0;return{...c,cap:k,strings:c.strings.map(s=>{const at=s.start?Math.max(s.start,c.capo5||0):k;return{...s,raw:s.m,peg:s.start,short:!!s.start,m:s.m+at-s.start,start:at-k}})}};
+/* extras are whole numbers: 6 means the 6½ fret. Older saves named the combination in the layout instead. */
+const COMMON=[1,6,8,13],halves=c=>Array.from({length:c.frets},(_,n)=>n).filter(n=>![2,5].includes(n%7));
+const upgrade=c=>{if(c&&c.layout=='dia6'){c.layout='dia';c.extra=[6,13,20]}else if(c&&c.layout=='dia16'){c.layout='dia';c.extra=[1,6,8,13,15,20]}return c};
+/* scale length: distance from nut to a point s half steps up, and the preset stretch re-expressed in frets */
+const dist=(len,s)=>len*(1-2**(-s/12)),stretch=(len,r)=>dist(len,1+r)-dist(len,1);
+const fitReach=c=>{const B=base(c),hand=stretch(B.len,B.reach)*1.02;let r=1;while(r<7&&stretch(c.len,r+1)<=hand)r++;return r};
+const show=v=>S.unit=='mm'?(v*25.4).toFixed(1)+' mm':v.toFixed(2)+' in';
+/* ---- the shape book: shapes players already use, stored by interval so they follow the tuning, capo and root ----
+Guitar and ukulele shapes are taken from chords-db (npm @tombatossals/chords-db), under this license:
+MIT License
+
+Copyright (c) 2016 David Rubert
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+The other lists were written for this page. A shape with an open string stays where it is; the rest slide to any root. */
+const BOOK=[{p:'E A D G B E',slack:1,min:5,rel:{"":"00022100023100 01133211134211 03320003210003 0443111x321110 05x02220001230 06113331112341 06x13331012341 08x32010032010 09x43121043121 0axx0232000132 0bxx1343001243 14xx1114001114 15x02225001114 19143121143121 1bx11343011243 35x079a9001243","m":"00022000023000 01133111134111 03310033210034 05x02210002310 06113321113421 08x31013032014 0axx0231000231 0bxx1342001342 10022453011342 15x02555001444 1axx3231003241 244211xx421100 35x079a8001342","7":"00020100020100 01131211131211 03320001320001 04xx1112001112 05x02020002030 06x13131013141 07x21202021304 08x32310032410 08x3231x032410 0axx0212000213 15x02223001112 16113131113141 1bx11323011324 35x07989001324","m7":"00022030023040 01131111131111 05x02010002010 06113121113121 06x13121013121 0axx0211000312 0bxx1322001423 10020000020000 15x02213002314 15xx2213002314 1bx11322011423 20022433011423","maj7":"00021100031200 01132211142311 01xx3210003210 03320002320001 05x02120002130 06113231113241 06x13231013241 08332000231000 09x43111043111 0axx0222000111 0bx11333011333 14xx1113001114 15x02224001114 1bxx1333001333 35x07999001333","sus2":"01133x13123014 022xx122200134 03300033100023 05x02200002300 06113311113411 08x30013030014 0axx0230000230 0b111341111341 10079977013411 1441134x311240 15x02400001400 18x30033010023 20099900012300 29x41124031124 35x09900001200 388x0788200134","sus4":"00022200023400 01133311123411 03330013230014 04xx1124001124 05x02230001230 06113341112341 08x33011034011 0axx0233000123 0bxx1344001234 10022455011234 15x00x30000010 1ax50035030014 1bx11344011234 24xx112x001120 2888x068230014 30xx99a0001120","7sus4":"00020200020300 01131311131411 03330011230011 04xx1122001122 05x02030002030 07x22200012300 08x33311023411 0axx0213000214 0bxx1324001324 16113141113141 25x0798a001324","6":"00022120023140 011x3231103241 022x132x201430 03320000210000 05x02222001111 06x13333013333 07x2110x031200 08x32210042310 08x3221x042310 0axx0202000203 0bxx1313001314 10022424011314 16650066210034 1bx11313011314","m6":"00022020012030 011x0111100234 022x1222201334 022x122x201340 05x02212002314 06x13x23013024 07220102230104 08x31213031214 0axx0201000201 0bx11312011312 10022423011312 11133131123141 15xx2212002314","6/9":"00022122022134 01100011100023 02211122211134 03300000100000 04x11111011111 05x04422003411 06x10011010023 07x21122031134 09x41321041321 0ax54200043100 0bxx1011002034 10xx2122002134 18x30055010034 19x11121011121 20x22122022134 300bbbcc011134","add9":"00022102023104 01xx3213003214 0221x122310244 0221x12x310240 03300203200103 05x02420001320 06x10311010423 07x21x22021034 08x32030021030 09x43141032141 11xx3065001043 18x30030010030 1ax57770012340 1bx65066021034 28870080210030 2axx097a000314 31x87088021034 33xa90aa021034","m(add9)":"01xx3113003114 03310233310244 0331x23x310240 05x02410002410 06x4331x042310 08x31033021034 09x4214x032140 0ax53230042130 11133113123114 1775067x310240 18x30543010432 19x46640013420 21x86068031024 23xx7086002031 25xx7908001302 28860788310244 28x31x33021034 2997x890310240 2ax57760013420 31x8a098014032","9":"00020102020103 01131213131214 0221212x213140 03300001300001 05542000431000 06x10111010234 07221222221334 07x21222021334 0bxx1021001032 10xx2132002143 122121xx314200 15x02423001312 1ax70778010234 3009999a011112 34x11112011112","m9":"00020002020004 01131113131114 02202120203140 03300331200341 04411102411203 05x02413002413 05xx2413002413 07x20222010234 08x31333021344 0a100210100320 10022032012043 11x33044012034 15x22213022314 18x30343010243 23x13233013244 23xx7066002011 25809080103020 2a132231132241 2ax57560014230 300acbca013241 31dbd0dd213044","maj9":"00021102031204 01102010103020 02213121214131 03300002200001 04x11113011114 05x02424001314 0611021x110320 0722132x221430 08x30000030000 09x41111041111 111x2213102314 11xx2213002314 14xx1313001314 15546450214130 17x2132x021430 20xx2142002143 21132213132214 2221312x214130 25x06657002314 28055557011113 2ax90979020314","11":"00000100000100 01111211111211 02212100314200 03320011320011 05x00020000020 06x11131011131 07x21200021300 08x32311032411 0axx0012000012 0b111123111123 10004434002314 15540003320001 16650544420311 28870066320011","13":"00020120020130 01131231131241 03302001302001 04413112413112 05x02022001023 06x10133010244 07x21244021344 0axx0412000412 20056650013420 22x98870042310 23322231322241 2aa90908420301","7♭9":"00020101030102 01131212141213 02212020213040 03320131320141 04x01112001112 05x02323001213 06x10101010203 07x21212021314 0axx0542000431 0bxx1020002040 10050464030141 10xx2131002131 111x1212101213 11xx1212101213 133231xx324100 19x40467010234 2998970x324100 2ax60575020141 2bx68680013140","7♯9":"00020103020104 01131214131214 01131244131244 02212222213334 03320301320401 06x1012x010230 07x2123x021340 09x43420032410 0bxx1022002034 10050034030012 10xx2133002134 17760705320401 18x35340013120 24x21112021113 25x0a989004213 300a999a021113","dim":"0220x21x200310 0331x32x310420 05x0121x001320 06x1232x012430 07x20x01030002 08x31x12041023 0axx01x1000102 0bxx12x2001203","dim7":"00012020012030 011x0101100203 022x121x201310 0331x320310420 04xx0101000102 05x01212001324 06x12020012030 07x23131023141 08xx1212001324 0axx0101000203 0bxx1212001324 11123131123141 133x2320301420 15xx1212001324 27123131123141 2ax80a97020431 35x07878001324","m7♭5":"00012333012333 011x110x102300 02202210203410 04xx0102000103 05x0101x002030 06x1212x013240 0axx0111000111 0bxx1222001222 122x221x203410 15xx1213001214 21123141123141 31dbdd0x213400 3ax80a98010432","aug":"00032110043120 01xx3221004231 0332100x321000 0443211x432110 05x03221004231 06x1433x014230 07x2100x021000 08x3211x032110 0axx0332000231 10xx211x002110 111x322x104230 211x3221104231 30cba990432110","m(maj7)":"00021000021000 01132111132111 03310032310042 05x02110003120 06x13221014231 07x20302010302 08x3100x031000 09x4211x042110 0axx0221000231 0bxx1332001342 10022443011342 16113221114231 1bx11332011342"},t:{'5':'E022xxx F133xxx Ax022xx Bbx133xx Dxx023x Ebxx134x'}},
+{p:'G C E A',slack:1,rel:{"":"0002320132 0113431243 0221002100 0332113211 0500030003 0722201230 0803310341 0914021402 0a20102010 1504330211 1611141114 1833312341 1a20132013 1b31213121 2b31243124","m":"0002310231 0113421342 0220002000 0331113111 0503330123 0722102310 0833213421 0904320321 0a10131024 1032313241 1220032003 1331143114 1614441234 2b21242134","7":"0002120213 0113231324 0201000100 0312111211 0500010001 0611121112 0912021203 0a23132314","m7":"0002110211 0113221322 0200000000 0311111111 0722132213 0902020102 0a13131324","maj7":"0002220123 0113331234 0211001200 0332103210 0443214321 0500020002 0611131113 0913021302 0a24132413 1322112311","sus2":"0002300230 0113411341 0502330122 0613441233 0833113411 0a00130013 1b11241124","sus4":"0002330123 0113441234 0222002300 0333113411 0500130013 0702300230 0813411231 0a30113011 1722301230 1833412341 1a30132013 1b41224122 2611241124 2b41243124","7sus4":"0002130213 0113241324 0202000200 0313111311 0500110012 0611221122 0922021203 0a33132314","6":"0002020102 0113131324 0302110211 0413221423 0500000000 0611111111 0911021203 0a22132314","m6":"0002010201 0113121312 0301110123 0412221234 0722122314 0901020102 0a12131213","6/9":"0022021203 0133132314 0302130213 0413241324 0502000200 0613111311 0800110012 0911221122","add9":"0221022103 0332133214 0502030203 0613141314 0803110311 0914221422 0a00100010 0b11211121","m(add9)":"0032302130 0143413241 0220022003 0331133114 0a05430321 1022312231","9":"0022122314 0201020102 0312131213 0502010201 0613121312 0801110123 0912221234","m9":"0032103210 0143214321 0200020002 0311131113 0724132413 0902220123 0a13331234 1022112211","maj9":"0211021203 0322132213 0502020102 0613131324 0802110211 0913221322 0a00000000 0b11111111","11":"0020122013 0131233124 0423041203 0704230312 0912201230 1b44412341 2a23312341","13":"0024122413 0201220123 0312331234 0522012301 0633123412 0801130124 0912241234 1532003200 1643114311","7♭9":"0012121324 0201010102 0312121324 0501010102 0612121324 0801010102 0912121324","7♯9":"0032124213 0201030103 0312141214 0503010301 0614121412 0801210132 0912321243 1042114211","dim":"0001310132 0112421243 0331013102 0442124213 0823201320 0934312431 1031313141","dim7":"0001010102 0112121324 0301010102 0412121324 0712121324 0901010102 0a12121324","m7♭5":"0001110123 0112221234 0311011203 0422122314 0712131213 0902010201 0a13121312","aug":"0003320231 0110031003 0221103120 0332213221 0403320231 0510031004 0732213221 0803320321 0910031003 0a21103120 1114431342 1221142114 1514431342 1621142114 1914431342 1a21142114 1b32213221","m(maj7)":"0002210231 0113321342 0210001000 0331103120 0442214221 0722142214 0903020201 0a14131413 1321112111"}},
+{p:'G D A E',slack:1,t:{'':'G0023 G7523 C0230 C5230 C5233 D2002 D2452 D7452 D2455 A2245 E1220 E1224 F2301 F5301 Bb3011 Eb3113 F#3442 Ab1134 G4523',m:'G0013 G7513 A2230 A2235 E0223 D2001 D2355 B4022 C5133 F#2442 F#2445 Eb3112 F1331',7:'G0021 G0323 C5210 D2032 Eb3143 A2243 E1020 F2131 B2122 C#6324',m7:'A2233 E0020 D2031 G0011 B4002 B2022 F1131',maj7:'G0022 C4230 C5223 D2042 A2244 F2231 E1120',5:'G0053 G7553 D2005 A2200',sus4:'G0033 D2003 A2255',sus2:'G0003 D2000',dim7:'A2132',aug:'G0123 Ab1234'}},
+{p:'D G B D',slack:1,t:{'':'G0000 A2222 C2012 D0234 D4234 F3213 E2102',m:'E2002 A2212 D0233 D3233 F3113 C1011',7:'D0210 G0003 E2100 A2022 A2225 C2312 F3211 D4214 B1201',m7:'E2000 A2012 D0213',maj7:'G0004 C2002 F3212 D4224',sus4:'G0010 D0235',aug:'G1001 D4334'}},
+{p:'E A D G',slack:3,shell:1,t:{'':'G3xx4 G35x4 E0xx1 E02x1 Cx32x Cx320',m:'G3xx3 G35x3 E0xx0 E02x0 Cx31x',7:'G3x34 Cx323',m7:'G3x33 Cx313',maj7:'G3x44 Cx324',6:'G3x24 Cx322',m6:'G3x23','m7♭5':'G3433',dim7:'G3423',5:'G35xx G355x Cx35x Cx355'}},
+{p:'D A D',slack:2,over:1,t:{'':'D002 D234 D457 G013 G335 G567 A124 A446+ C346 C668',m:'B012 B235 B557 E113 E345 E568 F#224 F#456+ A446',7:'A123 A301 A344 D056',5:'D000 A101 E111 G333 A444 B555',sus4:'D003 A100',sus2:'D001'}},
+{p:'D A A',slack:2,over:1,t:{'':'D203 D005 D435 D757 G313 G536 A102 A424 C646',m:'E314 E868 B213 B535 F#202 F#425 A647',7:'A324 A304',5:'D000 D003 A100 A404 E114'}}];
+const tone=n=>mod(NAT[L.indexOf(n[0])]+(n[1]=='#')-(n[1]=='b'),12),dia=n=>12*Math.floor(n/7)+[0,2,4,5,7,9,10][n%7];
+BOOK.forEach(b=>{b.p=b.p.split(' ').map(tone);b.s={};const n=b.p.length;
+ for(const q in b.rel)b.s[q]=b.rel[q].split(' ').map(x=>({rank:+x[0],pc:mod(parseInt(x[1],36)+b.p[0],12),fr:[...x.slice(2,2+n)].map(y=>y=='x'?null:parseInt(y,36)),fg:[...x.slice(2+n)].map(Number)})).map(s=>{const N=s.fr.map((f,i)=>[f,i,s.fg[i]]).filter(x=>x[0]);if(N.some(a=>N.some(d=>a[2]>d[2]&&(a[0]<d[0]||a[0]==d[0]&&a[1]<d[1])||a[2]==d[2]&&a[1]<d[1]&&s.fr.some((f,j)=>f!=null&&f<a[0]&&j>a[1]&&j<d[1]))))delete s.fg;return s});
+ for(const q in b.t||{}){const seen={};b.s[q]=b.t[q].split(' ').flatMap(x=>{const m=x.match(/^([A-G][#b]?)(.+)$/),pc=tone(m[1]),fr=(b.over?m[2].match(/\d\+?/g).map(y=>dia(+y[0])+(y[1]?1:0)):[...m[2]].map(y=>y=='x'?null:parseInt(y,36))),k={rank:seen[pc]=(seen[pc]??-1)+1,pc,fr};return b.over&&b.p[0]==b.p[2]&&fr[0]!=fr[2]?[k,{...k,rank:k.rank+1.5,fr:[...fr].reverse()}]:[k]})}});
+/* book shapes that fit these strings: line up the longest run of matching intervals, then slide */
+function known(c,pc,q){const J=c.strings.map((s,i)=>i).filter(i=>!c.strings[i].short),P=J.map(i=>mod(c.strings[i].m-c.strings[i].start,12)),top=c.F[c.F.length-1],out=[];
+ for(const b of BOOK){if(!b.s[q.s]||!!b.over!=!!c.over||(b.shell&&!c.partial))continue;const n=b.p.length;let runs=[];
+  for(let o=1-n;o<J.length;o++)for(let a=Math.max(0,-o);a<n&&o+a<J.length;){const t=mod(P[o+a]-b.p[a],12);let e=a;while(e<n&&o+e<J.length&&mod(P[o+e]-b.p[e],12)==t)e++;if(e-a>=Math.max(b.min||3,J.length-b.slack))runs.push({o,a,e,t});a=e}
+  const long=Math.max(...runs.map(r=>r.e-r.a));runs=runs.filter(r=>r.e-r.a==long);if(runs.some(r=>!r.t))runs=runs.filter(r=>!r.t);
+  for(const{o,a,e,t}of runs)for(const s of b.s[q.s]){if(s.fr.some((f,k)=>f!=null&&(k<a||k>=e)))continue;const up=mod(pc-s.pc-t,12),A=s.fr.filter(f=>f!=null),mn=Math.min(...A),mx=Math.max(...A);
+   for(let d=mn?up-12:0;d+mx<=top;d+=12){if(mn?d+mn<1:up){if(mn)continue;break}const fr=c.strings.map(()=>null),fg={};s.fr.forEach((f,k)=>{if(f==null)return;fr[J[o+k]]=f+d;if(s.fg&&f)fg[J[o+k]]=s.fg[k]});if(fr.every(f=>f==null||c.F.includes(f)))out.push({fr,fg:s.fg&&fg,rank:s.rank+(b.t&&!s.fg&&d?2:0)});if(!mn)break}}}
+ return out}
+/* ---- the fretting hand ----
+Most inches between two fingers along the neck: [comfortable, longest]. 5 is the thumb. */
+const LIM={12:[1.5,2.3],23:[1.2,2.2],34:[1.2,2.2],13:[2.5,3.55],24:[2.4,3.55],14:[3.5,4.6],15:[3.4,4.6],25:[4.2,5.4],35:[4.8,5.8],45:[5.2,6.2]},HIGH={...LIM,15:[2.6,3.4],25:[3.7,4.5],35:[4.6,5.4]};
+const rig=c=>{if(c.F)return c;const B=base(c),F=fretList(c).map(f=>f.s),L=c.len*(B.hl||1),k=c.cap||0,P=s=>dist(L,s+k),room={};F.forEach((s,i)=>room[s]=i&&(c.layout!='none'||B.nf)?P(s)-P(F[i-1]):0);
+ return{...c,F,P,inv:x=>-12*Math.log2(1-x/L)-k,gap:(a,b)=>P(b)-P(a)-(b>a?.35*room[b]:0),hk:c.reach==fitReach(c)?1:Math.max(.5,stretch(c.len,c.reach)/stretch(B.len,B.reach)),over:!!c.drone,nf:B.nf||1,no3:!!B.no3,stiff:B.stiff||0,lw:c.drone||B.no3?.35:B.stiff>0?.3:.12}};
+/* On a lap dulcimer each finger has a home string, and the tuning sets which. From the lowest string, farthest from the player:
+1-5-1 uses middle, index, thumb; 1-5-5 uses middle, little finger, thumb. */
+const LAP={...LIM,24:[3.4,4.1],25:[4.8,5.6]};
+const lap=(c,fr)=>{const st=c.strings,on=st.length==3?[0,1,2]:st.map((s,i)=>i).filter(i=>fr&&fr[i]!=null);if(on.length!=3)return null;const[a,b,d]=on.map(i=>st[i].m-st[i].start);
+ return mod(b-a,12)!=7?null:mod(d-b,12)==0?{[on[0]]:2,[on[1]]:4,[on[2]]:5}:mod(d-a,12)==0?{[on[0]]:2,[on[1]]:1,[on[2]]:5}:null};
+/* Give a shape its fingers. Notes are taken in order up the neck, then across the strings, and fingers are handed out
+in the same order, so no two can cross. On a lap instrument the hand comes from above and the order is reversed. */
+function finger(c,fr){
+ const st=c.strings,home=c.over?lap(c,fr):null,last=home?+Object.keys(home).pop():st.length-1,N=[];fr.forEach((f,i)=>f!=null&&f>st[i].start&&N.push([f,i]));if(!N.length)return{fg:{},cost:0,n:0,barre:null};const LO=[4,3,2,1,5],turn=i=>home?LO.indexOf(home[i]):i;N.sort((a,b)=>a[0]-b[0]||turn(a[1])-turn(b[1]));
+ let best=null;const open=!c.cap&&fr.some((f,i)=>f!=null&&f==st[i].start&&!st[i].short);
+ for(const[seq,lim]of c.over?[[LO,home?LAP:LIM]]:c.no3&&N[0][0]+(c.cap||0)>9?[[[1,2,3,4],LIM],[[5,1,2,3],HIGH]]:[[[1,2,3,4],LIM]]){const thumb=seq[0]==5,put=[];
+  const rec=(k,p,cost)=>{if(best&&cost>=best.cost)return;
+   if(k==N.length){const fg={};let bar=null;for(const g of put){g.s.sort((a,b)=>a-b).forEach(i=>fg[i]=g.g);if(g.s.length>1){if(!bar||g.s.length>bar.length)bar=g.s;const e=g.s[g.s.length-1]+1;if(!c.over&&fr[e]!=null&&fr[e]<g.f)cost+=.9}}if(!best||cost<best.cost)best={fg,cost,n:put.length,barre:bar&&[bar[0],bar[bar.length-1]]};return}
+   const[f,i]=N[k],cur=put[put.length-1];
+   if(cur&&cur.f==f){const a=cur.s[cur.s.length-1];let ok=true;for(let j=Math.min(a,i)+1;j<Math.max(a,i);j++)if(fr[j]!=null&&fr[j]<f)ok=false;
+    if(ok){const x=cur.g==1||cur.g==5,was=cur.s;cur.s=[...was,i];rec(k+1,p,cost+(was.length==1?(x?.6:.9)+c.stiff:0)+(x?.12:.35)*Math.abs(i-a)+(home&&home[i]!=cur.g?1.2:0));cur.s=was}}
+   for(let j=p+1;j<seq.length;j++){const g=seq[j];if(g==5&&!thumb&&i!=last)continue;let x=.5+(home?(home[i]==g?0:1.2):0)+(home&&home[i]==g?0:g==4?(c.over?.4:.25):g==3?(c.no3&&!thumb?.4:.05):g==5&&!thumb?(cur&&f>cur.f?0:.5):0),ok=true;
+    for(const t of put){const d=c.gap(t.f,f)/c.hk,m=lim[Math.min(t.g,g)*10+Math.max(t.g,g)];if(d>m[1]){ok=false;break}if(d>m[0])x+=(d-m[0])*1.6}if(!ok)continue;
+    if(cur){if(!c.over){const hi=cur.f==f?1:Math.min(3,f-cur.f),lo=cur.f==f?1:Math.max(1,Math.round((f-cur.f)/c.nf)),z=j-p;x+=z>hi?.3*(z-hi):z<lo?.3*(lo-z):.12*(hi-z)}}else if(!thumb&&!c.over)x+=open&&f<4?.1*Math.abs(g-Math.ceil(f/c.nf)):.22*j;
+    put.push({g,f,s:[i]});rec(k+1,j,cost+x);put.pop()}};
+  rec(0,-1,0)}
+ return best}
+/* what the hand does between two shapes */
+function hold(a,b){const lo=a.lo&&b.lo?b.lo-a.lo:0;if(E.play=='bar')return{cost:Math.abs(b.lo-a.lo)*.5,lo:b.lo-a.lo};
+ const by=s=>{const o={};for(const i in s.fg)(o[s.fg[i]]=o[s.fg[i]]||[]).push(+i);return o},A=by(a),B=by(b),P=f=>dist(E.len,f+E.cap),o={stay:0,slide:0,swap:0,cost:lo?Math.abs(P(b.lo)-P(a.lo))*.9:0,lo};
+ for(let g=1;g<6;g++){const x=A[g],y=B[g];if(!x&&!y)continue;if(!x||!y){o.cost+=.2;continue}const both=x.filter(i=>y.includes(i)),d=Math.abs(P(b.fr[y[0]])-P(a.fr[x[0]])-(lo?P(b.lo)-P(a.lo):0));if(both.some(i=>a.fr[i]==b.fr[i])){o.stay++;o.cost-=.5}else if(both.length){o.slide++;o.cost+=.3+d*.3}else{o.swap++;o.cost+=1.1+d*.3}}
+ return o}
+/* ---- chord search ---- */
+function search(c0,pc,q){
+ const c=rig(c0),F=c.F.slice(1),st=c.strings,n=st.length,deg={};q.d.forEach(d=>deg[mod(pc+semi(d),12)]=d);
+ const at=(i,f)=>mod(st[i].m+f-st[i].start,12),pitch=(i,x)=>st[i].m+x-st[i].start,tones=q.d.length,out=new Map;
+ const guide=q.d.filter(d=>d!='1'&&d!='5');let partial=c.partial||c.play=='bow'||q.ess.length>n;
+ const add=(fr,x={})=>{const k=fr.map(x=>x??'x').join();if(out.has(k))return;const on=[];fr.forEach((f,i)=>f!=null&&on.push(i));const have=new Set(on.map(i=>deg[at(i,fr[i])]));if(have.has(undefined))return;
+  if(on.length<Math.min(n,partial?2:3)&&!(tones==2&&on.length>=2))return;
+  if(x.std)0;else if(partial?have.size<2||(guide.length&&!guide.some(d=>have.has(d))):q.ess.some(d=>!have.has(d)))return;
+  const fs=on.filter(i=>fr[i]>st[i].start),P=fs.map(i=>fr[i]),lo=P.length?Math.min(...P):0,hi=P.length?Math.max(...P):0;
+  let inner=0;for(let i=on[0];i<=on[on.length-1];i++)if(fr[i]==null)inner++;
+  const opens=on.length-fs.length,low=on.reduce((a,i)=>pitch(i,fr[i])<pitch(a,fr[a])?i:a,on[0]),bass=deg[at(low,fr[low])],miss=q.d.filter(d=>!have.has(d));
+  const mute=st.reduce((a,s,i)=>a+(fr[i]==null?(s.short?.5:c.skip?1.3:2.2):0),0);
+  /* close notes low on a bass turn to mud */
+  let mud=0;if(c.stiff>0&&c.play!='bar')on.forEach((i,k)=>{const j=on[k+1];if(j!=null&&pitch(i,fr[i])<43&&Math.abs(pitch(j,fr[j])-pitch(i,fr[i]))<7)mud+=1.5});
+  const rest=mud+mute+inner*(c.stiff>0?.7:2)+(bass=='1'?0:c.bw)+miss.reduce((a,d)=>a+(q.ess.includes(d)&&!x.std?3:1.2),0)+(lo<=4||c.over||c.play=='bar'?-.3*opens:3*on.filter(i=>fr[i]==st[i].start&&!st[i].short).length)+lo*c.lw+fs.filter(i=>st[i].short).length*2-(x.std?6-.5*x.rank:0);
+  if(rest>cut)return;
+  const h=c.play=='bar'?{fg:{},cost:0,n:0,barre:null}:finger(c,fr);if(!h)return;let{fg,barre,n:fing}=h;
+  if(x.fg){fg=x.fg;const by={};for(const i in fg)(by[fg[i]]=by[fg[i]]||[]).push(+i);const g=Object.values(by);fing=g.length;const w=g.filter(a=>a.length>1).sort((a,b)=>b.length-a.length)[0];barre=w?[w[0],w[w.length-1]]:null}
+  const score=(c.play=='bar'?(x.slant?2+x.tilt:0)+hi-lo:h.cost*1.3+c.gap(lo||hi,hi)*.5)+rest;
+  out.set(k,{fr,k,on,lo,hi,fing,fg,barre,opens,bass,miss,score,std:!!x.std,slant:x.slant})};
+ const ok=(i,x)=>x>=st[i].start&&deg[at(i,x)]!=null;let cut=9;
+ for(;;cut=99){if(c.play=='bar'){
+  for(const x of[0,...F]){const fr=st.map((s,i)=>ok(i,x)?x:null);add(fr)}
+  /* a slanted bar turns only so far: compare the lean along the neck with the width of the strings it crosses */
+  for(const x of F)for(let i=0;i<n;i++)for(const j of[i+1,i+2])if(j<n)for(const d of j-i==1?[-1,1]:[-2,-1,1,2]){const y=x+d;if(!F.includes(y)||!ok(i,x)||!ok(j,y)||x<=st[i].start||y<=st[j].start||at(i,x)==at(j,y))continue;const tilt=Math.abs(c.P(y)-c.P(x))/(.4*(j-i));if(tilt>2.2)continue;const fr=st.map(()=>null);fr[i]=x;fr[j]=y;const p=partial;partial=true;add(fr,{slant:d>0?'Forward slant':'Reverse slant',tilt});partial=p}
+ }else{if(c.play!='bow')for(const s of known(c,pc,q)){const f=s.fr.slice();st.forEach((t,i)=>{if(t.short&&ok(i,t.start))f[i]=t.start});add(f,{std:1,rank:s.rank,fg:s.fg})}
+  for(const a of[0,...F]){
+  const win=a?F.filter(x=>x>=a&&x<=a+c.reach+(a+(c.cap||0)>6&&!c.over?1:0)):[];
+  const cand=st.map((s,i)=>[...(ok(i,s.start)?[s.start]:[]),...win.filter(x=>x>s.start&&ok(i,x)),null]);
+  let budget=60000;const fr=Array(n).fill(null);
+  const rec=(i,seen,gap,skip)=>{if(--budget<0)return;if(i==n){if(!a||fr.some((x,j)=>x==a&&x>st[j].start))add([...fr]);return}
+   for(const x of cand[i]){if(x==null){fr[i]=null;rec(i+1,seen,seen?gap+1:0,skip)}else{if(c.play=='bow'&&(gap||seen>1))continue;if(skip+gap>c.skip)continue;fr[i]=x;rec(i+1,seen+1,0,skip+gap)}}fr[i]=null};
+  rec(0,0,0,0)}}
+ if(out.size||cut>9)break}
+ return[...out.values()].sort((a,b)=>a.score-b.score)}
+/* search only the strings chosen for chords, then put the frets back in their full-neck places */
+function searchUsed(c,pc,q){const ix=c.strings.map((x,i)=>i).filter(i=>!c.strings[i].off);if(ix.length==c.strings.length)return search(c,pc,q);
+ return search({...c,strings:ix.map(i=>c.strings[i])},pc,q).map(s=>{const fr=c.strings.map(()=>null);ix.forEach((i,k)=>fr[i]=s.fr[k]);return{...s,fr,k:fr.map(x=>x??'x').join(),on:s.on.map(k=>ix[k]),fg:Object.fromEntries(Object.entries(s.fg).map(([k,g])=>[ix[k],g])),barre:s.barre&&s.barre.map(k=>ix[k])}})}
+/* ---- fingering a scale ----
+opts holds the places each note could be played. Find the cheapest walk through them: a string change costs a little, a
+hand shift costs more, and while the hand stays put every fret keeps one finger, in order, so fingers never cross. */
+function walk(c,opts,aim){const last=c.strings.length-1,cap=c.cap||0,tol=1.1*c.hk,bar=c.play=='bar';
+ const tb=(m,o,ok)=>({o,ok,nat:(k,a)=>c.P(a+m[k]),at:(k,f)=>Math.max(1,f-m[k])}),lean=k=>k==5?2:-1.3*(k-1);
+ const T=c.over?[{o:[4,3,2,1,5],ok:()=>true,nat:(k,a)=>c.P(a)+lean(k),at:(k,f)=>Math.round(2*c.inv(c.P(f)-lean(k)))/2}]:c.no3?[tb({1:0,2:1,3:2,4:2},[1,2,3,4],a=>a+cap<11),tb({5:0,1:2,2:4,3:5},[5,1,2,3],a=>a+cap>10)]:[tb({1:0,2:c.nf,3:2*c.nf,4:3*c.nf},[1,2,3,4],()=>true)];
+ let S0=[{cost:0,i:null,a:null}];
+ opts.forEach((ls,q)=>{const by=new Map,push=s=>{const k=s.i+'|'+s.f+'|'+s.k+'|'+s.a+'|'+s.t,o=by.get(k);if(!o||s.cost<o.cost)by.set(k,s)};
+  for(const s of S0)for(const[i,f]of ls){let b=s.cost+(s.i==null||s.i==i?0:.2+Math.abs(i-s.i))+(aim?Math.abs(f-aim(q))*.35+(s.i!=null&&i<s.i?5:0):0);
+   if(bar){push({cost:b+(s.i==null?0:.5*Math.abs(f-s.f)),i,f,k:0,from:s});continue}
+   if(f==c.strings[i].start){push({cost:b,i,f,k:0,a:s.a,t:s.t,map:s.map,from:s});continue}
+   T.forEach((t,ti)=>t.o.forEach((k,r)=>{if(k==5&&c.over&&i!=last)return;const x=b+.1+(k==4?.15:k==3&&c.no3&&!ti?.5:0),lim=k==5&&c.over?2:tol;
+    if(s.a!=null&&s.t==ti){const d=Math.abs(c.P(f)-t.nat(k,s.a));if(d<=lim&&Object.entries(s.map).every(([g,m])=>+g==f?m==k:(+g<f)==(t.o.indexOf(m)<r)&&m!=k))push({cost:x+.35*d+(s.k==k&&s.i!=i?.3:0),i,f,k,a:s.a,t:ti,map:{...s.map,[f]:k},from:s})}
+    const a=t.at(k,f);if(!t.ok(a))return;const d=Math.abs(c.P(f)-t.nat(k,a));if(d<=lim)push({cost:x+.35*d+(s.a==null?0:2.2+.4*Math.abs(c.P(a)-c.P(s.a))),i,f,k,a,t:ti,map:{[f]:k},new:s.a!=null,from:s})}))}
+  S0=[...by.values()].sort((a,b)=>a.cost-b.cost).slice(0,28)});
+ const p=[];let sh=0,ch=0;for(let e=S0[0];e&&e.i!=null;e=e.from){p.unshift([e.i,e.f,e.k]);if(e.new){sh++;p[0].push(1)}if(e.from.i!=null&&e.from.i!=e.i)ch++}
+ return{p,sh,ch}}
+/* ---- scale routes ---- */
+function routes(c,pcs,rootPc,kind){
+ c=rig(c);const F=c.F,max=F[F.length-1],st=c.strings,one=p=>walk(c,p.map(x=>[x])),inS=m=>pcs.includes(mod(m,12));
+ let M=st.map((s,i)=>i).filter(i=>!st[i].short&&!st.some((t,j)=>j>i&&!t.short&&t.m<st[i].m));if(!M.length)M=st.map((s,i)=>i);
+ const m=(i,f)=>st[i].m+f-st[i].start,has=(i,f)=>f>=st[i].start&&F.includes(f);
+ let gapI=0;for(let k=1;k<M.length;k++)gapI=Math.max(gapI,st[M[k]].m-st[M[k-1]].m);
+ const lows=F.filter(f=>f>=st[M[0]].start&&inS(m(M[0],f)));
+ if(kind=='one')return st.map((s,i)=>({name:'Along string '+(st.length-i),at:0,...one(F.filter(f=>f>=s.start&&inS(m(i,f))).map(f=>[i,f]))})).reverse();
+ if(kind=='box'){const span=Math.min(7,Math.max(4,gapI-1));return lows.filter(a=>!a||a+span-1<=max).map(a=>{const by=new Map;for(const i of M)for(const f of F)if(f>=a&&f<=a+span&&has(i,f)&&inS(m(i,f)))by.set(m(i,f),[...(by.get(m(i,f))||[]),[i,f]]);return{name:a?'One hand position from fret ':'Open position',at:a,...walk(c,[...by].sort((x,y)=>x[0]-y[0]).map(x=>x[1]))}})}
+ const top=Math.max(...M.map(i=>m(i,max)));
+ if(kind=='nps'){const k=pcs.length>6?(gapI>6?4:3):(gapI>6?3:2);return lows.map(a=>{const p=[];let si=0,cnt=0;for(let t=m(M[0],a);t<=top;t++){if(!inS(t))continue;const f=j=>t-st[M[j]].m+st[M[j]].start;if(cnt>=k&&si<M.length-1&&has(si+1<M.length?M[si+1]:0,f(si+1))){si++;cnt=0}let j=si;while(j<M.length&&!has(M[j],f(j)))j++;if(j>=M.length)continue;if(j!=si){si=j;cnt=0}p.push([M[j],f(j)]);cnt++}return{name:k+' notes per string from '+(a?'fret ':'the open string'),at:a,...one(p)}}).filter(r=>new Set(r.p.map(x=>x[0])).size==M.length)}
+ /* whole neck: cheapest walk from lowest to highest root while the hand drifts upward */
+ let low=Infinity,hi=0;for(const i of M)for(const f of F)if(has(i,f)&&mod(m(i,f),12)==rootPc){low=Math.min(low,m(i,f));hi=Math.max(hi,m(i,f))}
+ const P=[];for(let t=low;t<=hi;t++)if(inS(t)){const l=M.map(i=>[i,t-st[i].m+st[i].start]).filter(x=>has(x[0],x[1]));if(l.length)P.push(l)}
+ return[{name:'Whole neck, lowest root to highest',at:0,...walk(c,P,q=>max*.92*q/Math.max(1,P.length-1))}]}
+/* ---- state ---- */
+const KEY='fretboard-explorer-1';
+let S={v:4,view:'inv',grp:{},back:'scale',cfg:mk(INST[0]),slot:-1,tun:null,root:7,q:0,sel:null,prev:null,near:true,owns:{},kept:[],layer:'chord',lab:'note',along:true,all:false,low:'',more:false,flips:{},lefty:false,sroot:7,minor:false,unit:'in',scale:2,fam:'penta',route:'box',ri:0,bpm:140,presets:[null,null,null],prog:0,pset:'std',gi:null,gk:0};
+let E=eff(S.cfg),PF=[],shapes=[],map=[],R=[],undo=null,frets=[],goScroll=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const html=(el,s)=>{const a=document.activeElement,id=a&&el.contains(a)&&a.id;el.innerHTML=s;if(id&&$(id))$(id).focus()};
+const order=c=>{const o=c.strings.map((s,i)=>i);return flipped()?o:o.reverse()},flipped=()=>S.flips[S.cfg.id]??!!base(S.cfg).flip,chord=()=>CH[S.q],cNames=()=>{const g=S.layer=='prog'&&chs().find(x=>x.r==S.root&&x.q==S.q);return g?spellWith(g.nm,chord().d).names:spell(S.root,chord().d)},cName=()=>cNames()[0]+chord().s,sRoot=()=>S.sroot;
+const FAM={full:[0,1],penta:[2,3],blues:[4,5]};
+const followScale=()=>{if(S.fam!='other')S.scale=FAM[S.fam][+S.minor]};
+const scaleFits=s=>{const p=s.d.map(d=>mod(sRoot()+semi(d),12));return chord().d.every(d=>p.includes(mod(S.root+semi(d),12)))};
+const midi=(i,f)=>E.strings[i].m+f-E.strings[i].start;
+const DEG=['1','b2','2','b3','3','4','#4','5','b6','6','b7','7'],degree=pc=>{const k=mod(pc-sRoot(),12);return pretty(SC[S.scale].d.find(d=>mod(semi(d),12)==k)||DEG[k])};
+const sList=()=>S.lab=='deg'?SC[S.scale].d.map(pretty):spell(sRoot(),SC[S.scale].d);
+const flabel=s=>(frets.find(f=>f.s==s)||{l:s}).l;
+const nn=m=>FL[mod(m,12)]+(Math.floor(m/12)-1);
+const range=s=>{const F=s.on.map(i=>s.fr[i]).filter(f=>f>0);return[s.lo,s.hi]};
+const capT=()=>E.cap?' from capo':'';
+const title=s=>(s.slant?`${s.slant}, fret ${flabel(s.lo)}`:s.lo==0?'Open strings':S.cfg.play=='bar'?`Straight bar, fret ${flabel(s.lo)}`:s.opens&&s.lo<5?'Open position':`Fret ${flabel(s.lo)}`).replace(/fret .+$/i,m=>m+capT());
+const tab=s=>{const l=s.fr.map((f,i)=>f==null?'x':f==E.strings[i].start?'0':flabel(f));return l.join(l.some(x=>x.length>1)?' ':'')};
+const likeT=()=>E.cap&&S.cfg.layout=='chrom'?`Plays like ${spell(mod(S.root-E.cap,12),chord().d)[0]+chord().s} with no capo`:'';
+const sig=()=>[E.play,E.len,E.cap,...E.strings.map(s=>s.m+':'+s.start+(s.off?'x':''))].join(),fin=k=>k==5?'T':k||'';
+const leave=()=>{const s=shapes.find(s=>s.k==S.sel);if(s)S.prev={sig:sig(),n:cName(),fr:s.fr,fg:s.fg,lo:s.lo};S.sel=null};
+const homeT=()=>{const h=lap({strings:E.strings.filter(s=>!s.off)});return h?` In this 1-5-${h[1]==4?5:1} tuning each finger has a home string: middle on the one farthest from you, ${h[1]==4?'little finger':'index'} on the middle one, thumb on the one closest to you.`:''};
+const few=(n,a,b)=>n?[n+' finger'+(n>1?'s '+b:' '+a)]:[];
+const moves=s=>{const p=S.prev;return!s||!p||p.sig!=sig()||p.n==cName()?'':`From ${p.n}: `+said(p,s)};
+const said=(p,s,carry)=>{const h=hold(p,s),g=carry?grip(p,s):{n:0},w=S.cfg.play=='bar'?'bar':'hand',u=S.cfg.layout=='none'?'half step':'fret',n=Math.abs(frets.findIndex(f=>f.s==s.lo)-frets.findIndex(f=>f.s==p.lo));
+ if(carry&&w=='hand'){const at=x=>`fret ${flabel(x.lo)}`;if(!s.fing)return'lift off to the open strings';if(!p.fing)return`fingers go down at ${at(s)}`}
+ return[...(w=='bar'?[]:[...few(h.stay,'stays down','stay down'),...few(h.slide,'slides','slide'),...(g.n?[`${g.n} fingers move over ${g.over} string${g.over>1?'s':''} together`]:[]),...few(Math.max(0,h.swap-g.n),'changes string','change strings')]),h.lo?`${w} moves ${h.lo>0?'up':'down'} ${n} ${u}${n>1?'s':''}`:w+' stays in place'].join(', ')};
+const head=s=>s.inv!=null?INVN[s.inv]:title(s);
+const detail=s=>{const a=s.inv!=null?[INVN[s.inv]]:S.cfg.play=='bar'?[]:[s.std?'standard shape':'suggested shape'];if(s.hard)a.push('past one hand’s reach');if(s.real)a.push(s.part?'inside a standard shape':'standard shape');const nm=cNames(),d=chord().d;if(s.inv==null&&S.cfg.play!='bow')a.push(INVN[d.indexOf(s.bass)].toLowerCase());if(s.bass!='1')a.push(nm[d.indexOf(s.bass)]+' lowest');if(s.miss.length)a.push('no '+s.miss.map(x=>nm[d.indexOf(x)]).join(', '));if(s.barre)a.push('barre');if(S.cfg.play!='bar'&&!s.barre&&s.fing)a.push(s.fing+(s.fing>1?' fingers':' finger'));return a.join(', ')};
+/* ---- inversions ----
+The same few shapes all the way up the neck, as on a piano. To reach the next one, every string climbs to its own next
+chord note, so the lowest note goes root, 3rd, 5th and then round again an octave up. A group of strings has several sets
+of shapes like this. The one made of shapes players already use is kept, whole or as part of a bigger shape, and after that the easiest on the hand. */
+const INVN=['Root position','1st inversion','2nd inversion','3rd inversion','4th inversion','5th inversion'];let INV=false;
+const longs=()=>E.strings.map((s,i)=>i).filter(i=>!E.strings[i].short);
+const groups=()=>{const J=longs(),o=[];for(const n of E.play=='bow'?[2]:E.drone?[3]:[3,4])for(let a=J.length-n;a>=0;a--)o.push(J.slice(a,a+n));return o.length?o:[J]};
+const group=q=>{const g=E.play!='bar'&&groups().find(v=>v.join()==S.grp[S.cfg.id]);if(g)return g;const J=longs().filter(i=>!E.strings[i].off),low=rig(E).stiff>0;return E.play=='bar'?J:E.play=='bow'?J.slice(-2):J.length<=(low?3:4)?J:J.slice(q.d.length>3&&!low?-4:-3)};
+function inversions(pc,q,J){const c=rig(E),st=c.strings,n=J.length,top=c.F[c.F.length-1],bar=c.play=='bar',out=[];if(n<2)return out;
+ let T=q.d;const size=bar?3:n;if(size==2){if(T.length>3)T=T.filter(d=>d!='5')}else if(T.length>size){T=q.ess;if(T.length>size)return out;const more=q.d.filter(d=>!T.includes(d)&&d!='5').reverse().slice(0,size-T.length);T=q.d.filter(d=>q.ess.includes(d)||more.includes(d))}
+ const full=new Map(q.d.map(d=>[mod(pc+semi(d),12),d])),cls=new Map(T.map(d=>[mod(pc+semi(d),12),d])),m=cls.size,tone=(i,f)=>cls.get(mod(st[i].m+f-st[i].start,12)),pitch=(i,f)=>st[i].m+f-st[i].start,whole=(I,v)=>new Set(I.map((i,k)=>tone(i,v[k]))).size>=(size==2?2:m);
+ const bassOf=(I,v)=>{let b=0;I.forEach((i,k)=>{if(pitch(i,v[k])<pitch(I[b],v[b]))b=k});return tone(I[b],v[b])};
+ let real=()=>false;const add=(I,v)=>{const fr=st.map(()=>null);I.forEach((i,k)=>fr[i]=v[k]);const ring=c.play=='finger'?st.map((s,i)=>i).filter(i=>st[i].short&&!st[i].off&&full.has(mod(st[i].m,12))):[];ring.forEach(i=>fr[i]=st[i].start);const k=fr.map(x=>x??'x').join();if(out.some(s=>s.k==k))return;const fs=I.filter(i=>fr[i]>st[i].start),P=fs.map(i=>fr[i]),lo=P.length?Math.min(...P):0,hi=P.length?Math.max(...P):0,h=bar?{fg:{},cost:0,n:0,barre:null}:finger(c,fr),bass=bassOf(I,v);
+  out.push({fr,k,on:[...I,...ring].sort((a,b)=>a-b),lo,hi,fing:h?.n||0,fg:h?.fg||{},barre:h?.barre||null,opens:I.length-fs.length,bass,miss:q.d.filter(d=>!T.includes(d)&&!ring.some(i=>full.get(mod(st[i].m,12))==d)),inv:q.d.indexOf(bass),hard:!h,real:!!h&&!bar&&real(v),part:n<longs().length,score:(h?h.cost*1.3+c.gap(lo||hi,hi)*.5:20)+lo*.5})};
+ if(bar){for(let a=0;a+3<=n;a++){const I=J.slice(a,a+3);for(const f of c.F){const v=I.map(()=>f);if(I.every(i=>f>=st[i].start&&tone(i,f))&&whole(I,v))add(I,v)}}return out}
+ const P=J.map(i=>{const o=[];for(let f=st[i].start;f<st[i].start+12;f++)if(tone(i,f))o.push(f);return o}),val=(j,k)=>P[j][mod(k,m)]+12*Math.floor(k/m),steps=[...Array(m).keys()];
+ const K=known(c,pc,q).map(s=>J.map(i=>s.fr[i]));if(n<st.length)K.push(...known({...c,strings:J.map(i=>st[i])},pc,q).map(s=>s.fr));real=v=>K.some(k=>k.every((f,j)=>f==v[j]));
+ let best=null;const near=(j,o)=>Math.abs(steps.reduce((a,k)=>a+val(j,k+o)-val(0,k),0)/m)<=6.5;
+ const rate=O=>{let cost=0;const low=new Set;for(const k of steps){let v=O.map((o,j)=>val(j,k+o));if(!whole(J,v))return;const mn=Math.min(...v.map((f,j)=>f-st[J[j]].start)),up=12*Math.ceil((1-mn)/12);v=v.map(f=>f+up);low.add(bassOf(J,v));
+   if(v.some(f=>f<=top&&!c.F.includes(f))){cost+=8;continue}const fr=st.map(()=>null);J.forEach((i,j)=>fr[i]=v[j]);const hi=Math.max(...v),lo=Math.min(...v),h=hi<=top?finger(c,fr):null;cost+=(h?h.cost*1.3+c.gap(lo,hi)*.5:14+hi-lo)-(h&&real(v)?2:0)}
+  if(low.size<m)cost+=20;if(!best||cost<best.cost)best={O,cost}};
+ const rec=O=>{if(O.length==n)return rate(O);for(let o=-2*m;o<=2*m;o++)if(near(O.length,o))rec([...O,o])};rec([0]);if(!best)return out;
+ let first=true;for(let k=-3*m;k<=4*m;k++){const v=best.O.map((o,j)=>val(j,k+o));if(v.some(f=>f>top))break;const under=v.some((f,j)=>f<st[J[j]].start);
+  /* the shape just below the nut can still be had if a string or two stays a chord note higher */
+  if(under){const nx=best.O.map((o,j)=>val(j,k+1+o));if(nx.some((f,j)=>f<st[J[j]].start))continue;const w=v.map((f,j)=>f<st[J[j]].start?nx[j]:f),bt=T[mod(T.indexOf(bassOf(J,nx)),m)],fr=st.map(()=>null);J.forEach((i,j)=>fr[i]=w[j]);if(whole(J,w)&&bassOf(J,w)!=bt&&w.every(f=>c.F.includes(f))&&finger(c,fr))add(J,w);continue}
+  if(v.every(f=>c.F.includes(f)))add(J,v);else out.gap=true}
+ return out}
+/* ---- the player's own shape ----
+S.owns keeps one per instrument: fr holds null (muted), 'o' (open) or a fret; at is how far up it has been slid. */
+const own=()=>S.owns[S.cfg.id],enc=fr=>fr.map((f,i)=>f==null?null:f==E.strings[i].start?'o':f);
+let OWN=[];const ownCur=()=>OWN.find(o=>o.at==own()?.at);
+/* name a set of notes: every note must belong to the chord, and only its fifth or an optional note may be missing */
+function identify(on,fr){const pc=i=>mod(midi(i,fr[i]),12),have=[...new Set(on.map(pc))];if(have.length<2)return[];const low=pc(on.reduce((a,i)=>midi(i,fr[i])<midi(a,fr[a])?i:a,on[0])),out=[];
+ for(const r of have)CH.forEach((q,k)=>{const T=q.d.map(d=>mod(r+semi(d),12));if(have.some(p=>!T.includes(p)))return;const miss=q.d.filter((d,j)=>!have.includes(T[j]));if(miss.some(d=>d!='5'&&q.ess.includes(d)))return;const nm=spell(r,q.d);
+  out.push({r,q:k,miss,cost:miss.length+(low==r?0:.7)+k*.01,name:nm[0]+q.s+(low==r?'':'/'+nm[T.indexOf(low)]),deg:Object.fromEntries(T.map((p,j)=>[p,q.d[j]])),nm:Object.fromEntries(T.map((p,j)=>[p,nm[j]]))})});
+ return out.sort((a,b)=>a.cost-b.cost)}
+/* slide by fret number, so a dulcimer shape moves from fret to fret and not into the gaps */
+function slides(){const o=own(),st=E.strings;if(!o||!o.fr.some(f=>f!=null))return[];const by=new Map(frets.map(f=>[num(f.l),f.s])),lab=new Map(frets.map(f=>[f.s,num(f.l)])),out=[],c=rig(E);
+ const moving=o.fr.some((f,i)=>f!=null&&(f!='o'||!o.keep&&!st[i].short));
+ for(let k=-36;k<=36;k++){if(k&&!moving)continue;let ok=true;const fr=o.fr.map((f,i)=>{if(f==null)return null;const s=st[i],rings=f=='o'&&(o.keep||s.short);if(rings)return s.start;const z=by.get((f=='o'?0:lab.get(f))+k);if(z==null||z<s.start||z==s.start&&f!='o'&&o.keep)ok=false;return z});if(!ok)continue;
+  const on=fr.map((f,i)=>i).filter(i=>fr[i]!=null),fs=on.filter(i=>fr[i]>st[i].start),P=fs.map(i=>fr[i]),h=E.play=='bar'?{fg:{},n:0,barre:null}:finger(c,fr),ids=identify(on,fr),id=ids[0];
+  out.push({at:k,k:'at'+k,fr,on,lo:P.length?Math.min(...P):0,hi:P.length?Math.max(...P):0,opens:on.length-fs.length,fg:h?.fg||{},barre:h?.barre,hard:!h,id,also:ids.slice(1).filter(x=>x.cost<id.cost+.9).slice(0,2),deg:id?.deg||{},nm:id?.nm||{}})}
+ return out}
+const ownNote=(s,i)=>{const p=mod(midi(i,s.fr[i]),12);return s.nm[p]||FL[p]},ownName=s=>s.id?s.id.name:'No common chord name';
+const ownInfo=s=>[s.on.map(i=>ownNote(s,i)).join(' '),s.id?.miss.length?'no '+s.id.miss.map(d=>s.id.nm[mod(s.id.r+semi(d),12)]).join(', '):'',s.hard?'past one hand’s reach':s.barre?'barre':''].filter(Boolean).join(', ');
+const ownMap=()=>{const c=ownCur();if(!c)return[];const o=[c];for(const s of OWN)if(s.lo>0&&o.every(m=>s.lo>m.hi||s.hi<m.lo))o.push(s);return o};
+const ownEdit=(i,v)=>{const o=own(),c=ownCur();if(c&&o.at)o.fr=enc(c.fr);o.at=0;o.fr[i]=v;up()};
+const ownSync=()=>{const o=own();if(!o)return;o.fr=o.fr.map((f,i)=>f==null||f=='o'?f:f>E.strings[i].start&&frets.some(x=>x.s==f)?f:null);OWN=slides();if(OWN.length&&!ownCur())o.at=OWN[0].at;const c=ownCur();if(S.layer=='mine'&&c?.id){S.root=c.id.r;S.q=c.id.q}};
+/* ---- saved shapes ----
+Filed under the tuning, not the notes a capo makes of it, so they stay listed when a capo goes on. cap is where the capo
+was when the shape was saved. Moving it carries the shape by fret number, as diatonic frets are unevenly spaced. Older
+saves have no cap and may be filed under the notes heard with a capo on. */
+const keyOf=()=>S.cfg.id+'|'+S.cfg.strings.map(s=>s.m).join(),heardKey=()=>S.cfg.id+'|'+E.strings.map(s=>s.m).join();
+const keptHere=k=>k.key==keyOf()||k.cap==null&&k.key==heardKey();
+const keptFr=k=>{const c=k.cap??(k.key==keyOf()?0:E.cap);if(c==E.cap)return k.fr;const at=new Map(PF.map(f=>[f.s,num(f.l)])),by=new Map(frets.map(f=>[num(f.l),f.s]));return k.fr.map(f=>f==null||f=='o'?f:by.get(at.get(f+c)-at.get(c))??NaN)};
+const keptShape=k=>{const st=E.strings,fr=keptFr(k),fits=fr.every((f,i)=>f==null||f=='o'||f>st[i].start&&frets.some(x=>x.s==f));if(!fits)return{fr,fits,tab:k.tab,name:k.label||'Shape'};
+ const at=fr.map((f,i)=>f=='o'?st[i].start:f),on=at.map((f,i)=>i).filter(i=>at[i]!=null);return{fr,fits,tab:tab({fr:at}),name:k.label||identify(on,at)[0]?.name||'Shape'}};
+let naming=null;
+const drawKept=()=>{const sv=S.kept.flatMap((k,i)=>keptHere(k)?[{k,i,...keptShape(k)}]:[]);$('osv').hidden=!sv.length;
+ html($('osl'),sv.map(({k,i,fits,tab,name})=>naming?.k==k?`<span class="kept"><input id="on" maxlength="28" aria-label="Name for shape ${esc(tab)}" placeholder="Name this shape" value="${esc(k.label||'')}"><button class="t" data-a="onamed">Done</button></span>`:`<span class="kept"><button id="ok-${i}" data-kept="${i}" ${fits?'':'disabled'}>${esc(name)} <span class="tab">${esc(tab)}</span>${fits?'':' (doesn’t fit here)'}</button><button class="t" id="or-${i}" data-rename="${i}" aria-label="Rename saved shape ${esc(name)} ${esc(tab)}">Rename</button><button id="ox-${i}" data-unkeep="${i}" aria-label="Remove saved shape ${esc(name)} ${esc(tab)}">×</button></span>`).join(''))};
+/* the name is kept as it is typed; undo puts the old one back */
+const setLabel=(k,v)=>{if(v)k.label=v;else delete k.label};
+const nameDone=(undo,focus)=>{if(!naming)return;const{k,was}=naming;naming=null;if(undo)setLabel(k,was);drawKept();save();if(focus)$('or-'+S.kept.indexOf(k))?.focus()};
+/* ---- chord groups ----
+Shapes for the chords of a key that sit together, so the hand barely moves going round I, IV, V and back to I. Every
+shape of the first chord gets its own best partners. A change costs what hold() says, less when one grip is carried over
+to other strings, plus the reach along the neck; shapes used in an earlier group cost extra, so the groups differ. */
+const PROG=[['I, IV, V','I 1','IV 4','V 5'],['I, IV, V7','I 1','IV 4','V7 5 7'],['I, V, vi, IV','I 1','V 5','vi 6 m','IV 4'],['ii, V7, I','ii 2 m','V7 5 7','I 1'],['i, iv, V7 (minor key)','i 1 m','iv 4 m','V7 5 7']].map(([n,...c])=>({n,c:c.map(x=>{const[rn,d,s='']=x.split(' ');return{rn,d:+d,q:CH.findIndex(q=>q.s==s)}})}));
+const chs=(p=PROG[S.prog]||PROG[0])=>{const d=SC[p.c.some(c=>c.rn=='i')?1:0].d,nm=spell(S.sroot,d);return p.c.map(c=>({...c,r:mod(S.sroot+semi(d[c.d-1]),12),nm:nm[c.d-1],name:nm[c.d-1]+CH[c.q].s}))};
+const as=(x,f)=>{const a=S.root,b=S.q;S.root=x.r;S.q=x.q;try{return f()}finally{S.root=a;S.q=b}};
+const grip=(a,b)=>{const one=(s,i)=>Object.values(s.fg).filter(g=>g==s.fg[i]).length==1,m={};for(const i in a.fg)for(const j in b.fg)if(a.fg[i]==b.fg[j]&&i!=j&&one(a,i)&&one(b,j)){const k=j-i+':'+(b.fr[j]-a.fr[i]);m[k]=(m[k]||0)+1}
+ let o={n:0,over:0};for(const k in m)if(m[k]>o.n)o={n:m[k],over:Math.abs(parseInt(k))};return o.n>1?o:{n:0,over:0}};
+const change=(a,b)=>hold(a,b).cost-(E.play=='bar'?0:.75*grip(a,b).n-.7*Math.max(0,Math.abs((a.lo||1)-(b.lo||1))-2));
+let GR=[],GKEY='';
+const pset=()=>/bar|bow/.test(E.play)?'std':S.pset;
+function families(C){const c=rig(E),J=group(CH[C[0].q]),n=C.length,out=[];
+ const cand=C.map(({r,q})=>{if(pset()=='inv')return inversions(r,CH[q],J).filter(s=>!s.hard).map(s=>({...s,ease:s.score-s.lo*.5}));const seen={},all=searchUsed(E,r,CH[q]),k=all.filter(s=>s.std).length;return all.filter(s=>s.std||k<3&&(seen[s.lo]=(seen[s.lo]||0)+1)<3).slice(0,45).map(s=>({...s,ease:s.score-s.lo*c.lw}))});
+ if(cand.some(l=>!l.length))return[];
+ const M=cand.map((A,k)=>A.map(a=>cand[(k+1)%n].map(b=>change(a,b)+.5*b.ease+.03*b.lo))),used=cand.map(l=>l.map(()=>0)),tries={},spare=[];
+ while(out.length<8){let g=null;cand[0].forEach((a,i)=>{if(a.lo>(E.play=='bar'?12:11)||used[0][i])return;let row=M[0][i].map((v,j)=>({v:v+used[1][j],p:[i,j]}));
+   for(let k=1;k<n-1;k++)row=cand[k+1].map((_,j)=>row.reduce((b,x)=>{const v=x.v+M[k][x.p[k]][j]+used[k+1][j];return v<b.v?{v,p:[...x.p,j]}:b},{v:1/0}));
+   for(const x of row){const v=x.v+M[n-1][x.p[n-1]][i];if(!g||v<g.v)g={v,p:x.p}}});
+  if(!g||out.length&&g.v>out[0].v+12)break;const s=g.p.map((j,k)=>cand[k][j]),i=g.p[0];g.p.forEach((j,k)=>k&&(used[k][j]+=1.5));
+  if(out.some(o=>o.s.filter((x,k)=>x.k==s[k].k).length>=n-1)){tries[i]||(tries[i]=0,spare.push({v:g.v,s}));if(++tries[i]>2)used[0][i]=1;continue}
+  used[0][i]=1;out.push({v:g.v,s})}
+ for(const g of spare)if(out.length<4&&!out.some(o=>o.s[0].k==g.s[0].k))out.push(g);
+ const apart=g=>{const l=g.s.map(s=>s.lo||1);return Math.max(...l)-Math.min(...l)},near=out.filter(g=>apart(g)<=7);if(near.length)out.splice(0,out.length,...near);
+ /* name a winner only when it clearly is one */
+ if(out.length>1){const v=out.map(g=>[cycle(g),g]).sort((a,b)=>a[0]-b[0]);if(v[1][0]-v[0][0]>=.8)v[0][1].best=true}const at=g=>g.s.reduce((a,s)=>a+s.lo,0)/n;return out.sort((a,b)=>at(a)-at(b))}
+const cycle=g=>g.s.reduce((a,s,k)=>a+change(s,g.s[(k+1)%g.s.length]),0);
+function grouped(){const k=JSON.stringify([S.cfg,S.sroot,S.prog,S.pset,S.grp]);if(k!=GKEY){if(GKEY)S.gi=null;GKEY=k;GR=families(chs())}
+ if(S.gi==null||!GR[S.gi])S.gi=0;const C=chs();if(!C[S.gk])S.gk=0;S.root=C[S.gk].r;S.q=C[S.gk].q;return GR[S.gi]?.s[S.gk]}
+const where=g=>{if(E.play=='bar'&&g.s.some(s=>!s.lo))return`Open strings to fret ${flabel(Math.max(...g.s.map(s=>s.hi)))}`;const l=g.s.map(s=>s.lo).filter(Boolean),a=l.length?Math.min(...l):0,b=Math.max(...g.s.map(s=>s.hi));return g.s.some(s=>s.opens&&s.lo<5)&&b<=5?'Open position':a==b?`Fret ${flabel(b)}`:`Frets ${flabel(a)} to ${flabel(b)}`};
+/* Standard chords that belong to no set of inversions, such as a mandolin chop or a guitar's open chords, once each: not again an octave up. */
+function also(inv){if(E.play=='bar'||E.play=='bow')return[];
+ const st=E.strings,key=(fr,d=0)=>fr.map((f,i)=>st[i].short?'':f==null?'x':f-d).join(),all=searchUsed(E,S.root,chord()).filter(s=>s.std),have=new Set([...inv,...all].map(s=>key(s.fr))),mine=new Set(inv.map(s=>key(s.fr)));
+ return all.filter(s=>!mine.has(key(s.fr))&&!(s.lo>=12&&s.fr.every((f,i)=>f==null||st[i].short||f>=12)&&have.has(key(s.fr,12)))).map(s=>({...s,also:true}))}
+function compute(){
+ const g=S.cfg;PF=physFrets(g);g.strings.forEach(s=>{if(!PF.some(f=>f.s==s.start))s.start=0});
+ if(!capoFrets(g).some(f=>f.s==g.capo))g.capo=0;if(!capo5Frets(g).some(f=>f.s==g.capo5))g.capo5=0;
+ E=eff(g);frets=fretList(E);if(own()?.fr.length!=E.strings.length)delete S.owns[g.id];ownSync();
+ if(S.layer=='prog'){const s=grouped();shapes=s?[s]:[];S.sel=s?.k??null;INV=false}else{shapes=S.view=='inv'?inversions(S.root,chord(),group(chord())):[];INV=shapes.length>0;if(INV)shapes=[...shapes.sort((a,b)=>a.score-b.score),...also(shapes)];else shapes=searchUsed(E,S.root,chord());if(S.low&&!INV)shapes=shapes.filter(s=>s.bass==S.low)}
+ if(!shapes.some(s=>s.k==S.sel)){let b=shapes[0];if(b&&S.near&&S.prev?.sig==sig()&&S.prev.n!=cName()){const v=s=>s.score*1.5+hold(S.prev,s).cost;b=shapes.filter(s=>INV?!s.also&&(!s.hard||b.hard):s.score<=b.score+6).reduce((x,y)=>v(y)<v(x)?y:x)}S.sel=b?.k??null}
+ const cur=shapes.find(s=>s.k==S.sel);map=cur?[cur]:[];if(!own()){S.owns[g.id]={fr:cur?enc(cur.fr):E.strings.map(()=>null),at:0,keep:true};const was=S.root+'|'+S.q;ownSync();if(was!=S.root+'|'+S.q)return compute()}
+ const movable=s=>S.cfg.drone||S.cfg.play=='bar'||s.on.every(i=>s.fr[i]>E.strings[i].start||E.strings[i].short);
+ /* with so few strings, dulcimer shapes may sit side by side as long as none crosses another; one note may be shared with the chosen shape */
+ const beside=(s,m)=>{let up=0,down=0,same=0;s.fr.forEach((f,i)=>{const o=E.strings[i].start,g=m.fr[i];if(f==null||g==null||f==o||g==o)return;if(f>g)up++;else if(f<g)down++;else same++});return!(up&&down)&&same<=(m==cur&&up+down?1:0)&&up+down+same>0};
+ const rings=s=>s.on.some(i=>s.fr[i]==E.strings[i].start),line=S.cfg.drone?[...shapes.filter(s=>!rings(s)),...shapes.filter(rings)]:shapes;
+ if(INV)map=cur?[cur,...shapes.filter(s=>s!=cur&&!s.also&&(!cur.also||s.lo>=cur.hi||s.hi<=cur.lo)).sort((a,b)=>a.lo-b.lo||a.hi-b.hi)]:[];else for(const s of line)if(s.lo>0&&movable(s)&&map.every(m=>s.lo>m.hi||s.hi<m.lo||S.cfg.drone&&beside(s,m)))map.push(s);
+ if(S.cfg.drone&&!INV)map.filter(s=>s!=cur).sort((a,b)=>a.lo-b.lo||a.hi-b.hi).forEach((s,i)=>s.alt=i%2)
+ const pcs=SC[S.scale].d.map(d=>mod(sRoot()+semi(d),12));R=routes(E,pcs,mod(sRoot(),12),S.route).filter(r=>r.p.length>1);S.ri=Math.max(0,Math.min(S.ri,R.length-1))}
+const nearShape=()=>{const c=shapes.find(s=>s.k==S.sel);if(!c||S.route=='one'||S.route=='all')return;const t=c.opens&&c.lo<5?0:c.lo;let b=0;R.forEach((r,i)=>{if(Math.abs(r.at-t)<Math.abs(R[b].at-t))b=i});S.ri=b};
+/* what a scale path is shown against: only the path, the scale, the seven-note scale it was cut from, or all 12 notes */
+const parentOf=sc=>/pentatonic|blues/.test(sc.n)?SC[sc.d.includes('3')?0:1]:null,backing=()=>S.back=='full'&&!parentOf(SC[S.scale])?'scale':S.back;
+function backdrop(){const sc=SC[S.scale],sn=spell(sRoot(),sc.d),par=parentOf(sc),k=backing(),pd=par?par.d:sc.d,pn=spellWith(sn[0],pd).names,sharp=[...sn,...pn].some(x=>x.includes('♯')),pcs=(k=='all'?[...Array(12).keys()]:k=='full'?pd.map(d=>mod(sRoot()+semi(d),12)):[]).filter(x=>!sc.d.some(d=>mod(sRoot()+semi(d),12)==x));
+ return new Map(pcs.map(pc=>{const j=pd.findIndex(d=>mod(sRoot()+semi(d),12)==pc);return[pc,{n:j<0?(sharp?SH:FL)[pc]:pn[j],d:j<0?['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'][mod(pc-sRoot(),12)]:pd[j]}]}))}
+/* ---- neck drawing ---- */
+let X;
+/* SCREEN follows the page's light or dark theme for whatever sits on the card instead of the wood; DARK and PAPER are fixed, for the PDF */
+const INV6=['#7db4f2','#6fcfa6','#c3bbf8','#f5a47e','#f2a5ba','#cfd096'],
+ DARK={wood:null,edge:'#efe6cf',nut:'#f7f1e1',fret:'#d8d6cd',ghost:'#ffffff38',num:'#c3c2b7',out:'#e1e0d9',half:'#f0834f',str:'#fff',mute:'#ffb3a3',muteOff:'#ffb3a3',route:'#fff',ring:'#fff',ringOff:'#fff',other:INV6[0],alt:INV6[1],inv:INV6,hole:'#20120ccc',on:'#fab219',bar:'#e1e0d9',shade:'#0007',steel:'#e6e5df',bronze:'#d9a766'},
+ SCREEN={...DARK,edge:'var(--neck-edge)',nut:'var(--neck-nut)',num:'var(--text-secondary)',half:'var(--neck-half)',muteOff:'var(--critical-text)',ringOff:'var(--text-primary)',casing:INK},
+ PAPER={wood:['#fff','#fff'],edge:'#8a8880',nut:'#2b2a28',fret:'#8a8880',ghost:'#c3c2b7',num:'#3a3936',out:'#3a3936',half:'#a8431a',str:INK,mute:'#b02f2f',muteOff:'#b02f2f',route:INK,ring:INK,ringOff:INK,other:'#a3c9f3',alt:'#a3dcc2',inv:['#a3c9f3','#a3dcc2','#d2ccf8','#f5b99c','#f2b9c9','#d5d6a8'],hole:'#fffffff2',on:'#fab219',bar:'#9a988f',shade:'#0b0b0b1f',steel:'#6f6d68',bronze:'#9a7440'};
+function build(ly,cw,K,live){
+ const c=E,cap=c.cap,wood=K.wood||c.wood,n=c.strings.length,max=PF[PF.length-1].s,span=1-2**(-max/12),GL=78,gap=n>7?34:40,mine=ly=='mine',prog=ly=='prog',tagged=mine||prog||INV&&ly!='scale',T=tagged&&cap?54:34,tiny=Math.min(...PF.slice(1).map((f,k)=>(2**(-PF[k].s/12)-2**(-f.s/12))/span)),W=GL+26+Math.max(Math.max(cw-GL-26,25/tiny)*Math.min(3,c.len/base(c).len),20/tiny),H=T+gap*n+34;
+ const wp=s=>{const r=(1-2**(-s/12))/(1-2**(-max/12));return GL+(W-GL-26)*r};
+ const wx=s=>wp(s+cap);X=x=>S.lefty?W-x:x;const Y=i=>T+gap*((flipped()?i:n-1-i)+.5);
+ const line=c.layout=='none'||c.play=='bar';
+ const dx=(i,f)=>{const s=c.strings[i].start;if(f==s)return X(c.strings[i].short||cap?wx(s)-16:GL-19);if(line)return X(wx(f));const k=frets.findIndex(z=>z.s==f),p=frets[k-1].s;return X(wx(p)*.45+wx(f)*.55)};
+ const offWood=i=>!c.strings[i].short&&!cap,y0=T,y1=T+gap*n,rx=(a,b)=>`x="${Math.min(X(a),X(b))}" width="${Math.abs(b-a)}"`;
+ let o=`<defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="${wood[0]}"/><stop offset="1" stop-color="${wood[1]}"/></linearGradient></defs><rect ${rx(GL,W)} y="${y0}" height="${y1-y0}" fill="url(#wd)"/><rect ${rx(GL,W)} y="${y0-3}" height="3" fill="${K.edge}"/><rect ${rx(GL,W)} y="${y1}" height="3" fill="${K.edge}"/>`;
+ PF.forEach((f,k)=>{if(!k)return;const x=X(wp(f.s)),half=/½/.test(f.l);if(c.layout=='none')o+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="${K.ghost}" stroke-width="1"/>`;else o+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="${K.fret}" stroke-width="3"/><line x1="${x+1.5}" x2="${x+1.5}" y1="${y0}" y2="${y1}" stroke="#0006" stroke-width="1.5"/>`;
+  const lx=line?x:X((wp(PF[k-1].s)+wp(f.s))/2);o+=`<text x="${lx}" y="${y1+18}" fill="${half?K.half:K.num}">${f.l}</text>`;
+  const b=+f.l-(c.shift||0),m=c.layout.startsWith('dia')?b:(b%12||12);if(b>0&&c.inlay.includes(m)&&!half){const ix=X((wp(PF[k-1].s)+wp(f.s))/2),mid=(y0+y1)/2;const D=c.layout.startsWith('dia')?b==7||b==14:m==12;o+=D?`<circle cx="${ix}" cy="${mid-gap}" r="6" fill="#e9e2d4" opacity=".55"/><circle cx="${ix}" cy="${mid+gap}" r="6" fill="#e9e2d4" opacity=".55"/>`:`<circle cx="${ix}" cy="${mid}" r="6" fill="#e9e2d4" opacity=".55"/>`}});
+ o+=`<rect ${rx(GL-6,GL)} y="${y0-3}" height="${y1-y0+6}" fill="${K.nut}"/>`;
+ c.strings.forEach((s,i)=>{const y=Y(i),w=Math.max(1.2,Math.min(4.5,(76-s.m)/9)),col=s.m<56?K.bronze:K.steel,xs=s.peg?wp(s.peg)-16:GL-6;
+  const ln=(yy,ww)=>`<line x1="${X(xs)}" x2="${X(W)}" y1="${yy+1.5}" y2="${yy+1.5}" stroke="#0007" stroke-width="${ww}"/><line x1="${X(xs)}" x2="${X(W)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${ww}"/>`;
+  const dim=s.off&&(ly=='chord'||prog);if(dim)o+='<g opacity=".3">';o+=s.pair?ln(y-3,s.pair==2?1.2:w*.8)+ln(y+3,w*.8):ln(y,w);if(dim)o+='</g>';if(s.peg)o+=`<circle cx="${X(xs)}" cy="${y}" r="6" fill="${K.edge}"/>`;
+  if(live)live.push({i,y,gap});else o+=`<text x="${X(21)}" y="${y}" fill="${K.str}" style="font-size:15px">${FL[mod(s.raw,12)]}</text>`});
+ const clamp=(x,ya,yb)=>`<rect x="${X(x)-8}" y="${ya}" width="16" height="${yb-ya}" rx="7" fill="#1b2126" stroke="#aeb9bf" stroke-width="2"/>`;
+ if(cap){o+=`<rect ${rx(GL,wp(cap)-24)} y="${y0}" height="${y1-y0}" fill="${K.shade}"/>`;const ys=c.strings.map((s,i)=>s.short?null:Y(i)).filter(y=>y!=null);o+=clamp(wp(cap)-16,Math.min(...ys)-gap*.5-4,Math.max(...ys)+gap*.5+4);
+  frets.forEach((f,k)=>{const x=k?(line?X(wx(f.s)):X((wx(frets[k-1].s)+wx(f.s))/2)):X(wx(0)-16);o+=`<text x="${x}" y="${y0-17}" fill="${K.half}">${k?f.l:'Capo'}</text>`})}
+ c.strings.forEach((s,i)=>{if(s.short&&c.capo5>s.peg)o+=clamp(wp(c.capo5)-16,Y(i)-gap*.45,Y(i)+gap*.45)});
+ const cur=mine?ownCur():shapes.find(s=>s.k==S.sel),showC=ly=='chord'||ly=='both'||prog,showS=ly=='scale'||ly=='both',cd=chord().d,cn=cNames(),fg=cur?cur.fg:{};
+ const sd=SC[S.scale].d,sn=spell(sRoot(),sd),sp=sd.map(d=>mod(sRoot()+semi(d),12)),cp=cd.map(d=>mod(S.root+semi(d),12));
+ const steps={},ff={};const rt=R[S.ri];if(rt)rt.p.forEach(([i,f,g],k)=>{steps[i+':'+f]=k+1;ff[i+':'+f]??=fin(g)||0});
+ const dots=new Map,put=(i,f,p)=>{const k=i+':'+f,d=dots.get(k);if(!d||p.pri>d.pri)dots.set(k,{i,f,...p})};
+ let under='';
+ const each=fn=>c.strings.forEach((s,i)=>frets.forEach(f=>f.s>=s.start&&fn(i,f.s)));
+ const lane=s=>c.play=='bar'&&s.inv!=null?(s.inv-1)*15:0;const blob=(s,on)=>{const p=s.on.filter(i=>s.fr[i]>c.strings[i].start);if(!p.length)return'';const pts=p.map((i,k)=>(k?'L':'M')+(dx(i,s.fr[i])+lane(s))+' '+Y(i)).join('')+(p.length==1?'h.01':'');return`<path ${on||mine?'':`data-go="${s.k}"`} d="${pts}" fill="none" stroke="${c.play=='bar'&&s.inv==null?K.bar:on?K.on:s.inv!=null?K.inv[s.inv]:s.alt?K.alt:K.other}" stroke-width="${c.play=='bar'?s.inv==null?18:9:38}" stroke-linecap="round" stroke-linejoin="round" opacity="${c.play=='bar'&&s.inv!=null?.95:on?(c.play=='bar'?.9:.6):.42}"/>`};
+ const tags=[],tag=(s,on,names,fill,at)=>{const xs=s.on.filter(i=>s.fr[i]>c.strings[i].start).map(i=>dx(i,s.fr[i])),x=xs.length?(Math.min(...xs)+Math.max(...xs))/2:X(GL-(on?19:4)),fit=names.map(n=>[n,n.length*8+(on?14:10)]).find(([,w])=>x-w/2>0&&x+w/2<W&&tags.every(([a,b])=>x+w/2+2<a||x-w/2-2>b));if(!fit)return;const[nm,w]=fit;tags.push([x-w/2,x+w/2]);under+=`<g ${on?'':at}><rect x="${x-w/2}" y="${cap?4:5}" width="${w}" height="22" rx="11" fill="${fill}"/><text x="${x}" y="${cap?15.5:16.5}" fill="#0b0b0b">${nm}</text></g>`};
+ if(showC){if(S.all)each((i,f)=>!c.strings[i].off&&cp.includes(mod(midi(i,f),12))&&put(i,f,{pri:1,r:11,op:.6}));
+  if(S.along)for(const s of map)if(s!=cur){under+=blob(s,false);s.on.forEach(i=>s.fr[i]>c.strings[i].start&&put(i,s.fr[i],{pri:3,r:12,op:.85,go:s.k}))}
+  if(INV&&c.play!='bar'){const L=S.along?map:cur?[cur]:[],go=names=>{const was=under;tags.length=0;for(const s of L)tag(s,s==cur,names(INVN[s.inv??chord().d.indexOf(s.bass)]),s==cur?K.on:K.inv[s.inv],`data-go="${s.k}"`);return was};const was=go(n=>[n]);if(tags.length<L.length){under=was;go(n=>[n,n.split(' ')[0]]);if(tags.length<L.length){under=was;go(n=>[n.split(' ')[0]])}}}
+  if(cur){under+=blob(cur,true);cur.on.forEach(i=>put(i,cur.fr[i],{pri:9,r:15,op:1,fg:fg[i]}));c.strings.forEach((s,i)=>{if(cur.fr[i]==null&&!s.off)under+=`<text x="${X(s.short?wx(s.start)-34:cap?wx(0)-16:GL-19)}" y="${Y(i)}" fill="${offWood(i)?K.muteOff:K.mute}" style="font-size:17px">×</text>`})}}
+ if(prog&&GR[S.gi]){const C=chs(),G=GR[S.gi].s,xs=[],px=s=>s.on.filter(i=>s.fr[i]>c.strings[i].start);G.forEach((s,k)=>{px(s).forEach(i=>xs.push(dx(i,s.fr[i])));if(k==S.gk||!S.along)return;const nm=spellWith(C[k].nm,CH[C[k].q].d).names,own={deg:{},nm:{}};CH[C[k].q].d.forEach((d,j)=>{const pc=mod(C[k].r+semi(d),12);own.deg[pc]=d;own.nm[pc]=nm[j]});
+   const p=px(s);if(p.length)under+=`<path data-gk="${k}" d="${p.map((i,j)=>(j?'L':'M')+dx(i,s.fr[i])+' '+Y(i)).join('')}${p.length==1?'h.01':''}" fill="none" stroke="${K.inv[k]}" stroke-width="${c.play=='bar'?18:9}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;p.forEach(i=>put(i,s.fr[i],{pri:3,r:12,op:1,own,rim:K.inv[k],gk:k}))});
+  const w=C.map(x=>(x.rn+' '+x.name).length*8+16),tw=w.reduce((a,b)=>a+b+4,-4),mid=xs.length?(Math.min(...xs)+Math.max(...xs))/2:X(GL);let x=Math.max(4,Math.min(W-tw-4,mid-tw/2));C.forEach((q,k)=>{under+=`<g data-gk="${k}"><rect x="${x}" y="${cap?4:5}" width="${w[k]}" height="22" rx="11" fill="${k==S.gk?K.on:K.inv[k]}"/><text x="${x+w[k]/2}" y="${cap?15.5:16.5}" fill="#0b0b0b">${q.rn} ${q.name}</text></g>`;x+=w[k]+4})}
+ if(mine)for(const s of ownMap()){const on=s==cur;under+=blob(s,on);s.on.forEach(i=>(on||s.fr[i]>c.strings[i].start)&&put(i,s.fr[i],on?{pri:9,r:15,op:1,fg:s.fg[i],own:s}:{pri:3,r:12,op:.85,own:s}));
+  if(on)c.strings.forEach((q,i)=>{if(s.fr[i]==null)under+=`<text x="${X(q.short?wx(q.start)-34:cap?wx(0)-16:GL-19)}" y="${Y(i)}" fill="${offWood(i)?K.muteOff:K.mute}" style="font-size:17px">×</text>`});
+  if(s.id)tag(s,on,[s.id.name,s.id.name.split('/')[0]],on?K.on:K.other,`data-at="${s.at}"`)}
+ const out=showS?backdrop():null;if(showS){each((i,f)=>{const pc=mod(midi(i,f),12);if(out.has(pc))put(i,f,{pri:.5,r:10,out:out.get(pc)});else if(sp.includes(pc)&&backing()!='path')put(i,f,{pri:2,r:10,op:.72,small:1})});
+  if(rt){const pts=rt.p.map(([i,f])=>[dx(i,f),Y(i)]);const pl=(col,w)=>`<polyline points="${pts.map(p=>p.join()).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" opacity=".9"/>`;under+=(K.casing?pl(K.casing,6):'')+pl(K.route,3.5);
+   for(let k=1;k<pts.length;k++){const[a,b]=[pts[k-1],pts[k]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<44)continue;const q=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;under+=`<path transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${q})" d="M-6-7L8 0L-6 7z" fill="${K.route}"${K.casing?` stroke="${K.casing}" stroke-width="1.5"`:''}/>`}
+   rt.p.forEach(([i,f],k)=>put(i,f,{pri:6,r:14,op:1,start:!k}))}}
+ let top='';
+ [...dots.values()].sort((a,b)=>a.pri-b.pri).forEach(p=>{const pc=mod(midi(p.i,p.f),12),ci=cp.indexOf(pc),si=sp.indexOf(pc),useS=ly=='scale'||ci<0;const o=p.own,d=p.out?p.out.d:o?o.deg[pc]:useS?sd[si]:cd[ci],nm=p.out?p.out.n:o?o.nm[pc]||FL[pc]:useS?sn[si]:cn[ci];
+  let t=S.lab=='int'?pretty(d||'?'):nm;if(S.lab=='deg')t=degree(pc);if(S.lab=='num')t=ly=='scale'?steps[p.i+':'+p.f]||'':'';if(S.lab=='fin')t=ly=='scale'?ff[p.i+':'+p.f]??'':p.pri==9?fin(p.fg)||0:'';
+  const col=o?(d?colOf(d):PLAIN):ci>=0?colOf(cd[ci]):PLAIN,x=dx(p.i,p.f),y=Y(p.i);
+  if(p.out){top+=`<g data-k="${p.i}:${p.f}"><circle cx="${x}" cy="${y}" r="${p.r}" fill="${K.hole}" stroke="${K.out}" stroke-opacity=".55" stroke-dasharray="3 2.5"/><text x="${x}" y="${y+.5}" fill="${K.out}" style="font-size:11px;font-weight:500">${t}</text></g>`;return}
+  top+=`<g data-k="${p.i}:${p.f}" ${p.go?`data-go="${p.go}"`:p.gk!=null?`data-gk="${p.gk}"`:''}><circle cx="${x}" cy="${y}" r="${p.r}" fill="${col}" fill-opacity="${p.op}" stroke="${p.rim||(p.start?COL[1]:p.pri==9||p.pri==6?p.f==c.strings[p.i].start&&offWood(p.i)?K.ringOff:K.ring:INK)}" stroke-width="${p.start||p.rim?4:p.pri>=6?2:1}"/><text x="${x}" y="${y+.5}" fill="#0b0b0b"${p.small?' style="font-size:11.5px"':''}>${t}</text></g>`});
+ /* see-through squares over the whole neck, so any spot can be tapped */
+ let cells='';if(mine&&live)c.strings.forEach((s,i)=>frets.forEach((f,k)=>{if(f.s<s.start)return;const y=Y(i)-gap/2;let a,b;if(f.s==s.start){b=s.short||cap?wx(f.s):GL-3;a=b-(s.short||cap?30:33)}else if(line){a=(wx(frets[k-1].s)+wx(f.s))/2;b=(wx(f.s)+wx(frets[k+1]?.s??f.s+1))/2;if(frets[k-1].s==s.start)a=Math.max(a,wx(s.start)+4)}else{a=wx(frets[k-1].s);b=wx(f.s)}cells+=`<rect ${rx(a,Math.min(b,W))} y="${y}" height="${gap}" fill="transparent" data-cell="${i}:${f.s}"/>`}));
+ return{W,H,wx,cur,rt,svg:o+under+top+cells,alt:`${c.name} neck. ${mine&&cur?'Your shape '+tab(cur)+', '+ownName(cur):showC&&cur?cName()+' at '+tab(cur):''} ${showS&&rt?SC[S.scale].n+', '+rt.name:''}`}}
+const noteOpts=v=>{let o='';for(let m=Math.min(21,v);m<=Math.max(96,v);m++)o+=opt(m,SH[m%12]==FL[m%12]?nn(m):SH[m%12]+'/'+nn(m),m==v);return o};
+function neck(){const Z=parseFloat(getComputedStyle(document.documentElement).fontSize)/16||1,tn=[],{W,H,wx,cur,rt,svg,alt}=build(S.layer,$('scroll').clientWidth/Z,SCREEN,tn),v=$('neck');v.classList.toggle('edit',S.layer=='mine');
+ html($('tunes'),tn.sort((a,b)=>b.i-a.i).map(({i,y,gap})=>{const x=S.cfg.strings[i];return`<label class="tn" style="${S.lefty?'right':'left'}:2px;top:${(y-gap/2)*Z}px;height:${gap*Z}px" title="Change this string’s note"><span>${FL[mod(x.m,12)]}</span><select id="tn-${i}" data-note="${i}" aria-label="Tune string ${S.cfg.strings.length-i}">${noteOpts(x.m)}</select></label>`}).join(''));
+ v.setAttribute('width',W*Z);v.setAttribute('height',H*Z);v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.setAttribute('aria-label',alt);v.innerHTML=svg;$('scroll').classList.toggle('pan',W*Z>$('scroll').clientWidth+1);
+ if(goScroll){goScroll=false;const f=S.layer=='scale'&&rt?Math.min(...rt.p.map(p=>p[1])):S.layer=='prog'&&GR[S.gi]?Math.min(...GR[S.gi].s.map(s=>s.lo)):cur?cur.lo:0,sc=$('scroll');const a=(f+E.cap<4?0:wx(f)-160)*Z;sc.scrollLeft=S.lefty?W*Z-sc.clientWidth-a:a}}
+/* ---- small diagrams ---- */
+function mini(s){const c=E,n=c.strings.length,ix=f=>frets.findIndex(z=>z.s==f),fs=s.on.map(i=>s.fr[i]).filter((f,k)=>f>c.strings[s.on[k]].start).map(ix);
+ let hi=fs.length?Math.max(...fs):0,lo=fs.length?Math.min(...fs):1;const a=hi<=5?1:lo,m=Math.max(5,hi-a+1),w=26,g=n>6?13:17,W=30+m*w,H=n*g+24,x=v=>S.lefty?W-v:v,y=i=>6+g*((flipped()?i:n-1-i)+.5);
+ let o='';for(let k=0;k<=m;k++)if(a+k-1<frets.length)o+=`<line x1="${x(24+k*w)}" x2="${x(24+k*w)}" y1="${y(flipped()?0:n-1)}" y2="${y(flipped()?n-1:0)}" stroke="currentColor" stroke-width="${!k&&a==1?4:1}" opacity="${!k&&a==1?1:.5}"/>`;
+ c.strings.forEach((t,i)=>{const e=Math.min(m,frets.length-a),z=t.start?Math.max(0,Math.min(e,ix(t.start)-a+1)):0;if(z<e)o+=`<line x1="${x(24+z*w)}" x2="${x(24+e*w)}" y1="${y(i)}" y2="${y(i)}" stroke="currentColor" opacity="${t.off?.2:.6}"/>`;const f=s.fr[i];if(f==null)o+=t.off&&!s.deg?'':`<text x="${x(10)}" y="${y(i)}">×</text>`;else{const op=f==t.start,cx=op?x(11):x(24+(ix(f)-a+(c.play=='bar'||c.layout=='none'?1:.5))*w),pc=mod(midi(i,f),12),d=s.deg?s.deg[pc]:chord().d.find(q=>mod(S.root+semi(q),12)==pc);o+=`<circle cx="${cx}" cy="${y(i)}" r="${op?4.5:n>6?6:7.5}" fill="${d?colOf(d):PLAIN}" stroke="#0b0b0b"/>`;if(!op&&s.fg[i])o+=`<text x="${cx}" y="${y(i)+.3}" style="font-size:${n>6?9:11}px;font-weight:700;fill:#0b0b0b">${fin(s.fg[i])}</text>`}});
+ const lab=frets[Math.min(a,frets.length-1)].l;return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}<text x="${x(24+w/2)}" y="${H-8}">${lab}</text></svg>`}
+/* ---- controls ---- */
+const N1=i=>E.strings.length-i,n1=a=>a.length-1;
+const big=t=>`<b>${t.replace(/[♯♭]/g,'<i>$&</i>')}</b>`,btn=(on,attr,t)=>`<button ${attr} aria-pressed="${!!on}">${t}</button>`,opt=(v,t,s)=>`<option value="${esc(v)}"${s?' selected':''}>${esc(t)}</option>`;
+function draw(){
+ const c=S.cfg,d=chord().d,nm=cNames(),cur=shapes.find(s=>s.k==S.sel),mine=S.layer=='mine',oc=ownCur(),hasS=S.layer=='scale'||S.layer=='both';
+ html($('inst'),INST.map(i=>btn(S.slot<0&&c.id==i.id,`id="i-${i.id}" data-inst="${i.id}"`,i.name)).join(''));
+ html($('mine'),S.presets.map((p,i)=>btn(S.slot==i,`id="p-${i}" data-slot="${i}"`,p?esc(p.name):`My preset ${i+1} (empty)`)).join(''));
+ const prog=S.layer=='prog',C=chs(),G=prog&&GR[S.gi],none=mine&&!oc?.id,kr=prog?S.sroot:none?-1:S.root,kn=prog?spell(S.sroot,SC[C.some(x=>x.rn=='i')?1:0].d)[0]:nm[0];
+ $('rl').textContent=prog?'Key':'Chord';$('sh1').textContent=prog?'Chord Groups':mine?'My Shape':'Chord Shapes';$('roots').setAttribute('aria-label',prog?'Key':'Chord root');$('qual').setAttribute('aria-label',prog?'Chords in the group':'Chord type');
+ html($('roots'),SH.map((s,i)=>btn(kr==i,`id="r-${i}" data-root="${i}" aria-label="${s==FL[i]?s:s+' or '+FL[i]}"`,i==kr?kn:s==FL[i]?s:FL[i])).join(''));
+ html($('qual'),prog?PROG.map((p,i)=>opt(i,`${p.n}: ${chs(p).map(x=>x.name).join(', ')}`,i==S.prog)).join(''):(none?opt('','No chord name',true):'')+CH.map((q,i)=>opt(i,q.n+(q.s&&!none?` (${nm[0]}${q.s})`:''),!none&&i==S.q)).join(''));
+ const canF=c.play!='bar';if(S.lab=='num'&&S.layer!='scale')S.lab='fin';if(S.lab=='fin'&&!canF)S.lab='note';if(S.layer=='scale'&&S.lab=='int')S.lab='deg';
+ $('dkl').hidden=S.lab!='deg'||hasS||prog;
+ html($('lab'),opt('note','Note names',S.lab=='note')+opt('deg','Scale degrees',S.lab=='deg')+(S.layer=='scale'?'':opt('int','Chord intervals',S.lab=='int'))+(canF?opt('fin','Finger numbers',S.lab=='fin'):'')+(S.layer=='scale'?opt('num','Step numbers',S.lab=='num'):''));
+ html($('layer'),[['chord','Chord shapes'],['prog','Chord groups'],['scale','Scale paths'],['both','Both'],['mine','My shape']].map(([k,t])=>btn(S.layer==k,`id="l-${k}" data-layer="${k}"`,t)).join(''));
+ html($('tones'),mine&&!oc?.id?'':d.map((x,i)=>`<span style="--key:${colOf(x)}">${S.lab=='deg'?degree(S.root+semi(x)):nm[i]} ${x=='1'?'root':S.lab=='deg'?'':pretty(x)}</span>`).join('')+(hasS?`<span style="--key:${PLAIN}">scale only</span>${backdrop().size?'<span class="out">not in this scale</span>':''}`:''));
+ const cf=capoFrets(c),c5=capo5Frets(c),pg=peg(c),want=pg+c.capo;$('cpl').hidden=!cf.length;$('c5l').hidden=!c5.length;$('c5t').textContent=c.strings.length==5?'5th string capo':'Short string capo';
+ html($('capo'),opt(0,'None',!c.capo)+cf.map(f=>opt(f.s,'Fret '+f.l,f.s==c.capo)).join(''));html($('capo5'),opt(0,'None',!c.capo5)+c5.map(f=>opt(f.s,'Fret '+f.l,f.s==c.capo5)).join(''));
+ $('match').hidden=!c5.length||(c.capo5||pg)==want||!(want==pg||c5.some(f=>f.s==want));
+ const N=c.strings.length,used=c.strings.map((x,i)=>i).filter(i=>!c.strings[i].off),us=used.join(),sets=[];for(let i=N-3;i>=0;i--)if(N>3)sets.push([i,i+1,i+2]);
+ const sn3=(v,k)=>`${N==5&&c.id=='dul5'?['High three: ','Middle three: ','Low three: '][k]:'Strings '}${v.map(i=>N-i).reverse().join(', ')}`;
+ html($('view'),[['inv','Inversions'],['all','All shapes']].map(([k,t])=>btn(S.view==k,`id="v-${k}" data-view="${k}"`,t)).join(''));
+ {const g=groups(),now=group(prog?CH[C[0].q]:chord()),gs=now.join();$('grpl').hidden=S.view!='inv'||c.play=='bar'||g.length<2;const gt=v=>`${v.length==N?'all strings':'strings '+(N-v[v.length-1])+(v.length>1?'–'+(N-v[0]):'')} (${v.map(i=>FL[mod(E.strings[i].m,12)]).join(' ')})`;const go=(g.some(v=>v.join()==gs)?g:[now,...g]).map(v=>opt(v.join(),gt(v),v.join()==gs)).join('');html($('grp'),go);$('pgrl').hidden=pset()!='inv'||g.length<2;html($('pgrp'),go)}
+ $('uses').hidden=N<4||S.view=='inv'&&INV;html($('uset'),opt('all','All strings',used.length==N)+sets.map((v,k)=>opt(v.join(),sn3(v,k),v.join()==us)).join('')+(used.length<N&&!sets.some(v=>v.join()==us)?opt('','Custom',true):''));
+ html($('use'),c.strings.map((x,i)=>btn(!x.off,`id="us-${i}" data-use="${i}" aria-label="String ${N-i}, ${nn(E.strings[i].m)}" ${!x.off&&used.length<3?'disabled':''}`,`${N-i} <span style="font-weight:500">${FL[mod(E.strings[i].m,12)]}</span>`)).reverse().join(''));
+ $('chordbar').hidden=mine||prog||S.layer=='scale';$('progbar').hidden=!prog;
+ if(prog){const k=S.gk,n=C.length,b=(k+n-1)%n;$('pset').hidden=/bar|bow/.test(c.play);html($('pset'),[['std','Standard shapes'],['inv','Inversions']].map(([v,t])=>btn(pset()==v,`id="ps-${v}" data-pset="${v}"`,t)).join(''));
+  html($('pnow'),G?`<b>Group ${S.gi+1} of ${GR.length}</b><span>${where(G)}${capT()}</span>${G.best&&GR.length>1?'<span>Least movement</span>':''}<span>${C[b].name} to ${C[k].name}: ${said(G.s[b],G.s[k],1)}</span>`:`${big(C.map(x=>x.name).join(', '))}<span>No group fits this setup</span>`);
+  html($('pch'),G?C.map((x,i)=>btn(i==k,`id="gk-${i}" data-gk="${i}" style="--c:${INV6[i]}"`,`<b>${x.rn}</b> ${x.name} <span class="tab">${tab(G.s[i])}</span>`)).join(''):'');$('palong').checked=S.along;$('gplay').textContent=tour.length?'Stop':'Play group';$('gplay').disabled=!G}$('oseed').disabled=!cur;$('scalebar').hidden=!hasS;$('ownbar').hidden=!mine;
+ if(mine){const o=own(),fing=oc&&Object.keys(oc.fg).length;
+  html($('onow'),oc?`${big(ownName(oc))}<span>${title(oc)}</span><span class="tab" title="Low string first">${tab(oc)}</span>${fing?`<span>fingers ${oc.fr.map((f,i)=>f==null?'x':fin(oc.fg[i])||'0').join(' ')}</span>`:''}<span>${ownInfo(oc)}</span>${oc.also.length?`<span>also ${oc.also.map(x=>x.name).join(', ')}</span>`:''}`:'<b>My shape</b><span>No notes yet</span>');
+  html($('ofr'),order(E).map(i=>{const s=E.strings[i],v=oc?oc.fr[i]:o.fr[i],cv=v==null?'':v==s.start||v=='o'?'o':v;return`<label class="f">${N1(i)} ${FL[mod(s.m,12)]} <select id="of-${i}" data-of="${i}">${opt('','Muted',cv==='')+opt('o','Open',cv=='o')+frets.filter(f=>f.s>s.start).map(f=>opt(f.s,'Fret '+f.l,f.s===cv)).join('')}</select></label>`}).join(''));
+  $('okeep').checked=o.keep;$('okl').hidden=!o.fr.some((f,i)=>f=='o'&&!E.strings[i].short);$('oother').hidden=!oc?.id;$('oother').textContent=`Other ${oc?.id?cName():''} shapes`;$('oclear').disabled=$('osave').disabled=!oc;$('ostrum').disabled=!oc;$('oprev').disabled=$('onext').disabled=OWN.length<2;
+  drawKept()}
+ html($('now'),cur?`${big(cName())}<span>${title(cur)}</span><span class="tab" title="Low string first">${tab(cur)}</span>${canF&&cur.fing?`<span title="Low string first">fingers ${cur.fr.map((f,i)=>f==null?'x':fin(cur.fg[i])||'0').join(' ')}</span>`:''}<span>${detail(cur)}</span>${moves(cur)?`<span>${moves(cur)}</span>`:''}${E.cap?`<span>${likeT()}</span>`:''}`:`${big(cName())}<span>No playable shape with this setup</span>`);
+ $('near').checked=S.near;$('along').checked=S.along;$('all').checked=S.all;$('bpm').value=S.bpm;
+ const sc=SC[S.scale],sn=spell(sRoot(),sc.d),r=R[S.ri];
+ const lost=(()=>{if(!r)return 0;const have=new Set(r.p.map(p=>midi(...p))),a=[...have],pc=sc.d.map(x=>mod(sRoot()+semi(x),12));let k=0;for(let t=Math.min(...a);t<=Math.max(...a);t++)if(pc.includes(mod(t,12))&&!have.has(t))k++;return k})();
+ html($('snow'),`${big(sn[0]+' '+sc.n.charAt(0).toLowerCase()+sc.n.slice(1))}<span class="tab">${sList().join(' ')}</span><span>${r?r.name+(/fret $/.test(r.name)?flabel(r.at)+capT():''):'No path fits this neck'}</span>${r?`<span>${r.ch} string change${r.ch==1?'':'s'}${canF?`, ${r.sh||'no'} hand shift${r.sh==1?'':'s'}`:''}</span>`:''}${scaleFits(sc)?'':`<span>${cName()} has notes outside this scale</span>`}${lost?`<span>${lost} scale ${lost>1?'notes have':'note has'} no spot on this path</span>`:''}`);
+ html($('fam'),[['full','Full scale'],['penta','Pentatonic'],['blues','Blues']].map(([k,t])=>btn(S.fam==k,`id="f-${k}" data-fam="${k}"`,t)).join(''));
+ {const par=parentOf(sc);html($('back'),[['path','Path only'],['scale','All notes in the scale'],...(par?[['full','Full '+par.n.replace('Natural m','m').replace('Major','major')]]:[]),['all','All 12 notes']].map(([k,t])=>opt(k,t,k==backing())).join(''))}
+ for(const k of['sroot','dkey'])html($(k),SH.map((s,i)=>opt(i,s==FL[i]?s:s+' / '+FL[i],S.sroot==i)).join(''));
+ html($('mode'),['Major','Minor'].map((t,k)=>btn(S.fam!='other'&&+S.minor==k,`id="m-${k}" data-mode="${k}"`,t)).join(''));
+ const g=f=>SC.map((s,i)=>scaleFits(s)==f?opt(i,s.n,i==S.scale):'').join('');html($('scale'),`<optgroup label="Contains every note of ${cName()}">${g(true)}</optgroup><optgroup label="Other scales">${g(false)}</optgroup>`);
+ html($('route'),[['box','One position'],['nps','Climb across'],['one','Along one string'],['all','Whole neck']].map(([k,t])=>btn(S.route==k,`id="t-${k}" data-route="${k}"`,t)).join(''));
+ $('rstep').hidden=R.length<2;$('rstep').style.display=R.length<2?'none':'';
+ $('rstep').children[0].textContent=S.route=='one'?'‹ Previous string':'‹ Lower';$('rstep').children[1].textContent=S.route=='one'?'Next string ›':'Higher ›';
+ /* shape cards: best shape at each spot, or everything */
+ $('fkey').hidden=!canF;$('shctl').hidden=mine||INV||prog;$('fkey').textContent=`Numbers are fretting fingers: 1 index, 2 middle, 3 ring, 4 little finger${E.drone||c.id=='upright'?', T thumb':''}. ${E.drone?homeT():''} The same number on two strings is one finger laid across both.${mine||INV||prog?'':' Standard shapes are ones players already use; suggested shapes are worked out for the shortest reach with no crossed fingers.'}${!mine&&!INV&&/^(guitar|uke)$/.test(c.id)?' Standard shapes here come from chords-db by David Rubert (MIT license).':''}`;
+ html($('low'),opt('','Any',!S.low)+d.map((x,i)=>opt(x,`${nm[i]} (${x=='1'?'root':pretty(x)})`,S.low==x)).join(''));
+ const seen={},best=[],many=[];for(const s of shapes){const open=s.on.some(i=>s.fr[i]==0),k=s.lo+(open&&!c.drone&&s.lo?'o':'c');if(!s.lo&&s.on.length<c.strings.filter(x=>!x.off).length-1)continue;if(k.endsWith('o')&&s.lo>4){if((seen[k]=(seen[k]||0)+1)<3)many.push(s);continue}seen[k]=(seen[k]||0)+1;const full=c.drone&&s.lo&&!open&&!seen['f'+s.lo];if(full)seen['f'+s.lo]=1;const twin=s.std&&c.strings.length==4&&!open&&(seen['s'+k]=(seen['s'+k]||0)+1)<3;if(seen[k]==1||full||twin)best.push(s);if(seen[k]<=6)many.push(s)}
+ if(cur&&!best.includes(cur))best.push(cur);if(cur&&!many.includes(cur))many.push(cur);
+ const sum=s=>s.fr.reduce((a,f)=>a+(f??0),0),list=INV?shapes.filter(s=>!s.also).sort((a,b)=>E.play=='bar'?a.lo-b.lo||a.on[0]-b.on[0]:sum(a)-sum(b)):(S.more?many:best).sort((a,b)=>a.lo-b.lo||a.score-b.score),rest=shapes.filter(s=>s.also).sort((a,b)=>a.lo-b.lo||a.score-b.score);cards=[...list,...rest];
+ const kinds=new Set(list.map(s=>s.inv)).size;$('sh2').textContent=INV?`${kinds==1?cName()+' shape':(['','','Two','Three','Four','Five'][kinds]||kinds)+' shapes of '+cName()}, repeating up the neck`:S.more?`More ${cName()} shapes, low to high`:`Best ${cName()} shapes at each spot up the neck`;
+ $('ivn').hidden=mine||S.view!='inv';$('ivn').textContent=INV?(E.play=='bar'?'With a straight bar, the inversions sit side by side across the strings at the same fret, so one bar position gives you all three. On the neck, blue is root position, green is 1st inversion, purple is 2nd inversion, and gold is the one you’ve picked.':'To climb to the next inversion, each string moves up to its next chord note. After the last one, the same shapes start again an octave higher. Sets made of standard shapes come first; any others are worked out for the shortest reach.'+(shapes.gap?' Shapes that need a fret this fretboard doesn’t have are skipped.':'')):`No set of inversions fits ${cName()} on this setup, so its other shapes are listed.`;
+ $('more').textContent=S.more?'Show the best only':`Show ${many.length} shapes`;$('more').hidden=!S.more&&many.length<=best.length;
+ const card=s=>`<button id="c-${s.k.replace(/,/g,'-')}" data-shape="${s.k}" aria-pressed="${s==cur}">${mini(s)}<strong>${head(s)}</strong><span class="tab">${tab(s)}</span><small>${s.inv!=null?[title(s),...detail(s).split(', ').slice(1)].join(', '):detail(s)}</small></button>`;
+ html($('cards'),list.map(card).join('')+(rest.length?`<div class="also"><h3>Other standard ${cName()} shapes</h3><p class="note">Players use these too, but they aren’t part of the repeating set. Each one says which inversion it is.</p></div>`+rest.map(card).join(''):'')||`<div class="empty"><p>${esc(c.name)} can’t reach ${S.low?'this version of ':''}${cName()} with these frets, tuning and stretch.</p><div class="row">${S.low?'<button data-a="anylow">Allow any lowest note</button>':''}${c.strings.some(x=>x.off)?'<button data-a="fixall">Use all strings</button>':''}${c.partial?'':'<button data-a="fixpartial">Allow notes left out</button>'}${c.layout=='dia'&&COMMON.some(n=>n<c.frets&&!(c.extra||[]).includes(n))?'<button data-a="fixextra">Add the common extra frets</button>':''}${c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}${c.reach<7&&c.play!='bar'?'<button data-a="fixreach">Allow a longer stretch</button>':''}</div></div>`);
+ if(mine){cards=OWN;$('sh2').textContent='Your shape up the neck';
+  html($('cards'),OWN.map(s=>`<button id="c-${s.k}" data-at="${s.at}" aria-pressed="${s==oc}">${mini(s)}<strong>${ownName(s)}</strong><span class="tab">${tab(s)}</span><small>${title(s)}. ${ownInfo(s)}</small></button>`).join('')||'<div class="empty"><p>Tap a string on the neck at the fret you want. Tap a note again to mute that string.</p></div>')}
+ $('cards').classList.toggle('groups',prog);
+ if(prog){cards=GR.flatMap((g,gi)=>g.s.map((s,gk)=>({...s,gi,gk})));const ns=C.map(x=>x.name),list=ns.slice(0,-1).join(', ')+' and '+ns[n1(ns)];$('sh2').textContent=`${list} shapes that sit together`;$('ivn').hidden=!GR.length;
+  $('ivn').textContent=`Each group is picked so your hand moves as little as possible going round ${ns.join(', ')} and back to ${ns[0]}. The groups run from low to high on the neck. Tap a chord to see it there.`;
+  html($('cards'),GR.map((g,gi)=>`<div class="fam"><h3>Group ${gi+1}: ${where(g).replace(/^[OF]/,x=>x.toLowerCase())+capT()}${g.best&&GR.length>1?', least movement':''}</h3><div class="trio" style="--n:${C.length}">${g.s.map((s,k)=>as(C[k],()=>`<button id="g-${gi}-${k}" data-gi="${gi}" data-gk="${k}" aria-pressed="${gi==S.gi&&k==S.gk}">${mini(s)}<strong>${C[k].rn} ${C[k].name}</strong><span class="tab">${tab(s)}</span>${s.miss.length?`<small>no ${s.miss.map(x=>cNames()[chord().d.indexOf(x)]).join(', ')}</small>`:''}</button>`)).join('')}</div><p class="note">${g.s.map((s,k)=>{const j=(k+1)%C.length;return`${C[k].name} to ${C[j].name}: ${said(s,g.s[j],1)}.`}).join('<br>')}</p></div>`).join('')||`<div class="empty"><p>${esc(c.name)} can’t reach all of ${list} with these frets, tuning and stretch.</p>${pset()=='inv'?'<button data-pset="std">Try standard shapes</button>':c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}</div>`)}
+ /* setup */
+ const B=base(c);$('reset').textContent='Reset to '+B.name;$('inote').textContent=B.note||'';$('inote').hidden=!B.note;
+ const ms=c.strings.map(s=>s.m).join(),tn=Object.keys(B.tun).find(t=>B.tun[t].split(' ').map(N2M).join()==ms&&/^Twelve/.test(t)==c.strings.some(s=>s.pair==2));
+ html($('tuning'),(tn?'':opt('','Custom',true))+Object.keys(B.tun).map(t=>opt(t,t,t==tn)).join(''));
+ const tot=c.strings.reduce((a,s)=>a+(s.pair?2:1),0);$('scount').textContent=c.strings.length+(tot>c.strings.length?` (${tot} with pairs)`:'');$('x1').disabled=c.strings.length<2;$('x2').disabled=$('x3').disabled=c.strings.length>9;
+ $('x3').parentNode.title=tot+' strings in total';$('fcount').textContent=c.frets;
+ html($('strs'),order(c).map(i=>{const s=c.strings[i],no=c.strings.length-i;const o=noteOpts(s.m);
+  return`<div class="str"><b>${no}${s.pair?' (pair)':''}</b><button id="d-${i}" data-tune="${i},-1" aria-label="String ${no} down a half step">−</button><select id="n-${i}" data-note="${i}" aria-label="String ${no} open note">${o}</select><button id="u-${i}" data-tune="${i},1" aria-label="String ${no} up a half step">+</button><select id="q-${i}" data-pair="${i}" aria-label="String ${no} pair">${['Single','Unison pair','Octave pair'].map((t,k)=>opt(k,t,k==s.pair)).join('')}</select><select id="s-${i}" data-start="${i}" aria-label="String ${no} starts at fret">${PF.slice(0,13).map(f=>opt(f.s,f.s?'Fret '+f.l:'Nut',f.s==s.start)).join('')}</select><button id="z-${i}" data-rm="${i}" aria-label="Remove string ${no}" ${c.strings.length<2?'disabled':''}>×</button></div>`}).join(''));
+ const chip=n=>btn((c.extra||[]).includes(n),`id="e-${n}" data-ex="${n}"`,n+'½'),hv=halves(c);$('exrow').hidden=c.layout!='dia';
+ html($('ex'),hv.filter(n=>COMMON.includes(n)).map(chip).join(''));html($('ex2'),hv.filter(n=>!COMMON.includes(n)).map(chip).join(''));
+ $('layout').value=c.layout;$('play').value=c.play;html($('reach'),[1,2,3,4,5,6,7].map(r=>opt(r,`${r+1} ${c.layout.startsWith('dia')?'half steps':'frets'} (${show(stretch(c.len,r))})`,r==c.reach)).join(''));$('reach').disabled=c.play=='bar';
+ $('len').value=+(S.unit=='mm'?c.len*25.4:c.len).toFixed(S.unit=='mm'?1:3);$('unit').value=S.unit;
+ $('lnote').textContent=`Fret spacing on the neck above follows this scale length. A longer scale spreads the frets, so the stretch limit drops; it is now ${c.reach+1} ${c.layout.startsWith('dia')?'half steps':'frets'}, or ${show(stretch(c.len,c.reach))} near the nut.`;$('lnote').hidden=c.play=='bar';
+ $('fh').textContent=c.layout=='none'?'Half step':'Fret';
+ html($('ft'),PF.slice(1).map((f,k)=>`<tr><td>${f.l}</td><td>${show(dist(c.len,f.s))}</td><td>${show(dist(c.len,f.s)-dist(c.len,PF[k].s))}</td></tr>`).join(''));
+ $('partial').checked=c.partial;$('flip').checked=flipped();$('lefty').checked=S.lefty;
+ html($('slots'),S.presets.map((p,i)=>`<div class="slot"><input id="pn-${i}" maxlength="28" aria-label="Preset ${i+1} name" placeholder="Name preset ${i+1}" value="${esc(p?p.name:draft[i]||'')}"><button id="ps-${i}" data-psave="${i}">${p?'Replace':'Save here'}</button><button id="pl-${i}" data-slot="${i}" ${p?'':'disabled'}>Load</button><button id="pc-${i}" data-pclear="${i}" ${p?'':'disabled'}>Clear</button></div>`).join(''));
+ neck();save()}
+let cards=[],draft=['','',''];
+const c0=()=>S.cfg,keep2=()=>{const a=S.cfg.strings;if(a.filter(x=>!x.off).length<2)a.forEach(x=>x.off=false)};
+const up=()=>{compute();draw()};
+const upNear=()=>{followScale();compute();nearShape();goScroll=true;draw()};
+/* ---- sound: a plucked string ---- */
+let ac,timers=[];const bufs={};
+const pluck=(m,t,v=.5)=>{const sr=ac.sampleRate,fq=440*2**((m-69)/12);if(!bufs[m]){const N=Math.round(sr*2.2),b=ac.createBuffer(1,N,sr),d=b.getChannelData(0),per=sr/fq-.5,p=Math.floor(per),fr=per-p,l=new Float32Array(p+2);let q=0;for(let i=0;i<l.length;i++){q=q*.5+(Math.random()*2-1)*.5;l[i]=q}
+ const dl=new Float32Array(N);for(let i=0;i<N;i++){if(i<=p+1)dl[i]=l[i];else{const a=dl[i-p],b2=dl[i-p-1],c2=dl[i-p-2];dl[i]=.997*(.5*(a*(1-fr)+b2*fr)+.5*(b2*(1-fr)+c2*fr))}d[i]=dl[i]*Math.min(1,(N-i)/4000)}bufs[m]=b}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[m];g.gain.value=v;s.connect(g).connect(ac.destination);s.start(t);playing.push(s)};
+let playing=[];
+const stop=()=>{timers.forEach(clearTimeout);timers=[];playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'))};
+const play=(seq,gap)=>{stop();try{ac=ac||new AudioContext;ac.resume()}catch(e){return}const t0=ac.currentTime+.06;seq.forEach(([i,f],k)=>{const m=midi(i,f);pluck(m,t0+k*gap);const pr=S.cfg.strings[i].pair;if(pr)pluck(m+(pr==2?12:0),t0+k*gap+.012,.3);
+ timers.push(setTimeout(()=>{if(gap>.1)document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));const e=document.querySelector(`[data-k="${i}:${f}"]`);if(e){e.classList.add('hit');timers.push(setTimeout(()=>e.classList.remove('hit'),Math.max(260,gap*1000)))}},60+k*gap*1000))})};
+/* ---- pdf: each page is painted on a canvas, then wrapped as a JPEG in a small PDF ---- */
+const FONT='Figtree,"Segoe UI",sans-serif',DISPLAY='"Bodoni Moda","Bodoni 72",Didot,Georgia,serif',MONO='"JetBrains Mono",Menlo,Consolas,monospace';
+const paint=(x,svg,w,h,px,py,pw)=>new Promise((ok,no)=>{const im=new Image,k=pw/w;im.onload=()=>{x.drawImage(im,px,py,pw,h*k);ok(h*k)};im.onerror=()=>no(Error('drawing failed'));
+ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*k}" height="${h*k}" viewBox="0 0 ${w} ${h}" color="#0b0b0b"><style>text{font:700 13px Figtree,"Segoe UI",Helvetica,Arial,sans-serif;text-anchor:middle;dominant-baseline:central}text:not([fill]){fill:currentColor}</style>${svg}</svg>`)});
+const pdfFile=(pages,pw,ph)=>{const enc=new TextEncoder,parts=[],off=[];let len=0;const put=x=>{const b=typeof x=='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(n,f)=>{off[n]=len;put(n+' 0 obj\n');f();put('\nendobj\n')};
+ put('%PDF-1.4\n');obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ pages.forEach((p,i)=>{const n=3+i*3,c=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;obj(n,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Contents ${n+1} 0 R/Resources<</XObject<</I ${n+2} 0 R>>>>>>`));obj(n+1,()=>put(`<</Length ${c.length}>>stream\n${c}\nendstream`));
+  obj(n+2,()=>{put(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.d.length}>>stream\n`);put(p.d);put('\nendstream')})});
+ const at=len,N=off.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})};
+async function makePdf(o){
+ const a4=o.paper=='a4',pw=a4?842:792,ph=a4?595:612,Q=200/72,W=Math.round(pw*Q),H=Math.round(ph*Q),M=100,pages=[];let cv,x,y;const c=S.cfg;
+ const bytes=async()=>new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/jpeg',.93))).arrayBuffer());
+ const close=async()=>{if(cv)pages.push({w:W,h:H,d:await bytes()})};
+ const text=(t,px,py,size,wt=500,col=INK,max,font=FONT)=>{x.font=`${wt} ${size}px ${font}`;x.fillStyle=col;x.textAlign='left';x.textBaseline='alphabetic';x.fillText(t,px,py,max)};
+ const page=async()=>{await close();cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  text(c.name,M,M+34,46,700,INK,W*.5,DISPLAY);text(`Tuned ${c.strings.map(s=>nn(s.m)+(s.pair?' (pair)':'')).join('  ')}`,M,M+80,27,500,'#52514e',W-2*M);text(`Scale length ${show(c.len)}, ${c.frets} ${c.layout=='none'?'half steps, fretless':c.layout=='dia'?'diatonic frets'+(PF.some(f=>/½/.test(f.l))?' plus '+PF.filter(f=>/½/.test(f.l)).map(f=>f.l).join(', '):''):'frets'}${c.capo?`, capo on ${PF.find(f=>f.s==c.capo).l}`:''}${c.capo5?`, ${c.strings.length==5?'5th':'short'} string capo on ${PF.find(f=>f.s==c.capo5).l}`:''}${E.cap?'. Tab counts from the capo':''}${c.strings.some(x=>x.off)?`. Chords on strings ${c.strings.map((x,i)=>x.off?0:c.strings.length-i).filter(Boolean).reverse().join(', ')}`:''}`,M,M+116,27,500,'#52514e',W-2*M);y=M+165};
+ const need=async h=>{if(y+h>H-M+30)await page()};
+ try{await Promise.all(['500 20px Figtree','700 20px Figtree','700 46px "Bodoni Moda"','600 23px "JetBrains Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+ await page();const cur=shapes.find(s=>s.k==S.sel),rt=R[S.ri],sc=SC[S.scale],sn=spell(sRoot(),sc.d),sT=sn[0]+' '+sc.n.charAt(0).toLowerCase()+sc.n.slice(1);
+ const cT=cur?`${cName()}: ${title(cur)}, ${tab(cur)}`:cName()+': no playable shape',rT=`${sT}: ${sList().join(' ')}${rt?', '+rt.name.charAt(0).toLowerCase()+rt.name.slice(1)+(/fret $/.test(rt.name)?flabel(rt.at)+capT():''):''}`;
+ const oc=ownCur(),oT=oc?`My shape: ${ownName(oc)}, ${tab(oc)}`:'My shape';
+ const gC=chs(),gT=`${gC.map(x=>x.rn+' '+x.name).join(', ')}: group ${S.gi+1} of ${GR.length}`;for(const[k,t]of[['chord',cT],['prog',gT],['scale',rT],['both',cT+'  with  '+rT],['mine',oT]])if(o[k]){const b=build(k,1180,o.white?PAPER:DARK),bg=o.white?'':`<rect width="${b.W}" height="${b.H}" fill="#1a1a19"/>`,h=b.H*(W-2*M)/b.W;await need(h+60);text(t,M,y+26,32,700,'#0b0b0b',W-2*M);y+=42;y+=await paint(x,bg+b.svg,b.W,b.H,M,y,W-2*M)+34}
+ if(o.cards&&cards.length){const pg=S.layer=='prog',n=pg&&gC.length==4?4:6,g=26,cw=(W-2*M-g*(n-1))/n,vb=mini(cards[0]).match(/viewBox="0 0 (\S+) (\S+)"/),hh=cw*vb[2]/vb[1]+104;await need(hh+70);text(S.layer=='mine'?'My shape up the neck':pg?`Groups of ${gC.map(x=>x.name).join(', ')}, low to high`:`${cName()} shapes up the neck`,M,y+26,32,700);y+=50;
+  for(let i=0;i<cards.length;i++){const k=i%n;if(!k){if(i)y+=hh;await need(hh)}const s=cards[i],m=pg?as(gC[s.gk],()=>mini(s)):mini(s),[,w,h]=m.match(/viewBox="0 0 (\S+) (\S+)"/),px=M+k*(cw+g),ih=await paint(x,m.replace(/^<svg[^>]*>|<\/svg>$/g,''),+w,+h,px,y,Math.min(cw,cw*w/vb[1]));
+   text(pg?`${s.gi+1}. ${gC[s.gk].rn} ${gC[s.gk].name}`:s.deg?ownName(s):head(s),px,y+cw*vb[2]/vb[1]+20,25,700,'#0b0b0b',cw);text(tab(s),px,y+cw*vb[2]/vb[1]+50,23,600,INK,cw,MONO);text(pg?as(gC[s.gk],()=>title(s)):s.deg?ownInfo(s):detail(s),px,y+cw*vb[2]/vb[1]+78,21,500,'#52514e',cw)}y+=hh+20}
+ if(o.meas){const L=PF.slice(1),cols=4,per=Math.ceil(L.length/cols),rh=36;await need(per*rh+90);text('Fret positions from the nut',M,y+26,32,700);y+=74;const w=(W-2*M)/cols;L.forEach((f,i)=>{const px=M+Math.floor(i/per)*w,py=y+(i%per)*rh;text(f.l,px,py,25,700);text(show(dist(c.len,f.s)),px+70,py,25)});y+=per*rh}
+ await close();return pdfFile(pages,pw,ph)}
+let saver=null;const online=!!window.claude?.use;if(online)window.claude.use('downloads').then(d=>saver=d,()=>{});
+const savePdf=async()=>{const o={};['chord','prog','scale','both','mine','cards','meas','white'].forEach(k=>o[k]=$('o-'+k).checked);o.paper=$('o-paper').value;
+ if(!['chord','prog','scale','both','mine','cards','meas'].some(k=>o[k])){$('omsg').textContent='Choose at least one thing to include.';return}
+ const b=$('mkpdf');b.disabled=true;$('omsg').textContent='Making the PDF…';
+ try{const data=await makePdf(o),filename=`${S.cfg.name} ${S.layer=='prog'?chs().map(x=>x.name).join(' '):S.layer=='mine'&&!ownCur()?.id?'my shape':cName()}`.replace(/♯/g,' sharp').replace(/♭/g,' flat').replace(/[^\w ()-]+/g,' ').trim()+'.pdf';
+  if(saver)await saver.save({filename,data});else if(online)throw{code:'unavailable'};else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+  $('omsg').textContent='';$('pdf').close();toast('PDF saved. Open it to print',null)}
+ catch(e){$('omsg').textContent=e?.code=='declined'?'PDF not saved.':e?.code=='rate_limited'?'A save is already waiting. Try again in a moment.':e?.code?'This view can’t save files. Open the page on claude.ai in a browser and try again.':'The PDF could not be made. Try fewer items.'}
+ b.disabled=false};
+/* ---- events ---- */
+const toast=(t,u)=>{undo=u;$('toast').firstChild.textContent=t;$('toast').hidden=false;clearTimeout(toast.t);$('toast').lastChild.hidden=!u;toast.t=setTimeout(()=>$('toast').hidden=true,7000)};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const load=(cfg,slot)=>{S.cfg=clone(cfg);S.slot=slot;S.low='';S.sel=null;upNear()};
+let tour=[];const halt=()=>{if(!tour.length)return;tour.forEach(clearTimeout);tour=[];$('gplay').textContent='Play group'};
+const pick=(gi,gk)=>{if(gi!=null)S.gi=gi;S.gk=gk;goScroll=gi!=null;compute();draw()};
+const move=d=>{if(!cards.length)return;if(S.layer=='prog'){pick(mod(S.gi+d,GR.length),S.gk);return A.strum()}if(S.layer=='mine'){own().at=cards[mod(cards.indexOf(ownCur())+d,cards.length)].at;goScroll=true;return up()}const k=cards.findIndex(s=>s.k==S.sel);S.sel=cards[mod(k+d,cards.length)].k;compute();nearShape();goScroll=true;draw()};
+const A={match(){const c=S.cfg;c.capo5=c.capo?peg(c)+c.capo:0;S.sel=null;upNear()},pdf(){stop();['chord','prog','scale','both','mine'].forEach(k=>$('o-'+k).checked=k==S.layer);$('o-pl').hidden=S.layer!='prog';$('o-cards').checked=S.layer!='scale';$('omsg').textContent='';$('pdf').showModal()},pdfx(){$('pdf').close()},mkpdf:savePdf,prev:()=>move(-1),next:()=>move(1),oprev:()=>move(-1),onext:()=>move(1),oclear(){const o=own(),was=clone(o);o.fr=o.fr.map(()=>null);o.at=0;up();toast('Shape cleared',()=>{S.owns[S.cfg.id]=was;up()})},oseed(){const id=S.cfg.id,was=clone(own()),s=shapes.find(s=>s.k==S.sel);if(!s)return;S.owns[id]={fr:enc(s.fr),at:0,keep:true};S.layer='mine';goScroll=true;up();toast('Copied to My shape. Tap the neck to change it',()=>{S.owns[id]=was;S.layer='chord';up()})},
+ onamed:()=>nameDone(false,true),osave(){const s=ownCur(),tb=tab(s);if(S.kept.some(k=>keptHere(k)&&keptShape(k).tab==tb))return toast('That shape is already saved',null);S.kept.push({key:keyOf(),cap:E.cap,tab:tb,fr:enc(s.fr),keep:own().keep});draw();toast('Shape saved under “Saved shapes”, where you can rename it',null)},
+ oother(){const s=ownCur();S.sel=s.fr.map(x=>x??'x').join();S.layer='chord';S.low='';upNear()},
+ strum(){const s=S.layer=='mine'?ownCur():shapes.find(s=>s.k==S.sel);s&&play(s.on.map(i=>[i,s.fr[i]]),.045)},
+ gplay(){if(tour.length){halt();return stop()}const n=chs().length;[...Array(n).keys(),0].forEach((k,j)=>tour.push(setTimeout(()=>{if(j==n)tour=[];pick(null,k);A.strum()},j*1300+(j?0:1))));$('gplay').textContent='Stop'},
+ rprev(){S.ri=mod(S.ri-1,R.length);goScroll=true;draw()},rnext(){S.ri=mod(S.ri+1,R.length);goScroll=true;draw()},
+ run(){const r=R[S.ri];r&&play([...r.p,...r.p.slice(0,-1).reverse()],30/S.bpm)},more(){S.more=!S.more;draw()},
+ reset(){const o=clone({cfg:S.cfg,slot:S.slot});load(mk(base(S.cfg)),-1);toast('Setup reset',()=>load(o.cfg,o.slot))},
+ sdel(){S.cfg.strings.shift();keep2();S.sel=null;up()},sadd(){S.cfg.strings.unshift({m:Math.max(21,Math.min(...S.cfg.strings.map(s=>s.m))-5),start:0,pair:0});S.sel=null;up()},saddh(){S.cfg.strings.push({m:Math.min(96,Math.max(...S.cfg.strings.map(s=>s.m))+5),start:0,pair:0});S.sel=null;up()},
+ fdel(){S.cfg.frets=Math.max(5,S.cfg.frets-1);up()},fadd(){S.cfg.frets=Math.min(S.cfg.layout.startsWith('dia')?21:36,S.cfg.frets+1);up()},
+ copy(){const t=['Fret\tFrom nut',...PF.slice(1).map(f=>f.l+'\t'+show(dist(S.cfg.len,f.s)))].join('\n');navigator.clipboard?.writeText(t).then(()=>toast('Copied measurements',null),()=>toast('Copy was blocked. Select the table instead',null))},anylow(){S.low='';up()},fixpartial(){S.cfg.partial=true;up()},fixall(){S.cfg.strings.forEach(x=>x.off=false);up()},fixextra(){S.cfg.extra=[...new Set([...(S.cfg.extra||[]),...COMMON])].sort((a,b)=>a-b);up()},fixchrom(){S.cfg.layout='chrom';S.cfg.frets=24;up()},fixreach(){S.cfg.reach=Math.min(7,S.cfg.reach+1);up()},undo(){undo&&undo();$('toast').hidden=true}};
+/* dragging the neck: a press only becomes a drag after 5 pixels, and the click that ends a drag plays and places nothing */
+{const sc=$('scroll');let from=null,dragged=false;
+ sc.addEventListener('pointerdown',e=>{dragged=false;if(e.pointerType!='touch'&&!e.button&&!e.target.closest('select')&&sc.scrollWidth>sc.clientWidth&&e.clientY<sc.getBoundingClientRect().top+sc.clientHeight)from={x:e.clientX,left:sc.scrollLeft}});
+ sc.addEventListener('pointermove',e=>{if(!e.buttons)from=null;if(!from)return;const d=e.clientX-from.x;if(!dragged){if(Math.abs(d)<5)return;dragged=true;sc.setPointerCapture(e.pointerId);sc.classList.add('held')}sc.scrollLeft=from.left-d});
+ const drop=()=>{from=null;sc.classList.remove('held');setTimeout(()=>dragged=false)};for(const k of['pointerup','pointercancel'])addEventListener(k,drop);
+ document.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true)}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if(q){const[i,f]=q.dataset.cell.split(':').map(Number),s=ownCur(),v=f==E.strings[i].start?'o':f;if(s?.fr[i]===f)ownEdit(i,null);else{ownEdit(i,v);play([[i,f]],.5)}return}
+ const at=e.target.closest('[data-at]');if(at){own().at=+at.dataset.at;goScroll=at.tagName=='BUTTON';up();A.strum();return}
+ if(!e.target.closest('#gplay'))halt();const gk=e.target.closest('[data-gk]');if(gk){pick(gk.dataset.gi==null?null:+gk.dataset.gi,+gk.dataset.gk);A.strum();return}
+ const g=e.target.closest('[data-k],[data-go]');if(g){if(g.dataset.go){S.sel=g.dataset.go;compute();nearShape();draw();A.strum()}else play([g.dataset.k.split(':').map(Number)],.5);return}
+ const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.a)A[d.a]();else if(d.inst)load(mk(INST.find(i=>i.id==d.inst)),-1);
+ else if(d.slot){const p=S.presets[d.slot];if(p)load(p,+d.slot);else{$('setup').scrollIntoView();$('pn-'+d.slot).focus({preventScroll:innerWidth>900});toast('Set up the instrument, then choose “Save here”',null)}}
+ else if(d.kept){const k=S.kept[d.kept];S.owns[S.cfg.id]={fr:clone(keptFr(k)),at:0,keep:k.keep};goScroll=true;up();A.strum()}
+ else if(d.rename){const k=S.kept[d.rename];naming={k,was:k.label};drawKept();$('on').focus();$('on').select()}
+ else if(d.unkeep){const i=+d.unkeep,k=S.kept[i];S.kept.splice(i,1);draw();toast('Saved shape removed',()=>{S.kept.splice(i,0,k);draw()})}
+ else if(d.root&&S.layer=='mine'){const a=own().at,h=OWN.filter(o=>o.id?.r==+d.root).sort((x,y)=>Math.abs(x.at-a)-Math.abs(y.at-a))[0];if(h){own().at=h.at;goScroll=true;up();A.strum()}else{toast(`This shape doesn’t make a ${FL[d.root]} chord on this neck`,null)}}
+ else if(d.root&&S.layer=='prog'){S.sroot=+d.root;S.gk=0;upNear()}
+ else if(d.pset){S.pset=d.pset;upNear()}
+ else if(d.root){if(+d.root!=S.root)leave();S.root=+d.root;upNear()}
+ else if(d.layer){if(d.layer=='prog'&&S.layer!='prog'){const i=chs().findIndex(x=>x.r==S.root&&x.q==S.q);if(i<0){S.sroot=S.root;S.gk=0}else S.gk=i}S.layer=d.layer;stop();goScroll=true;up()}
+ else if(d.fam){S.fam=d.fam;followScale();compute();nearShape();goScroll=true;draw()}
+ else if(d.mode){S.minor=d.mode=='1';if(S.fam=='other')S.fam='full';followScale();compute();nearShape();goScroll=true;draw()}
+ else if(d.route){S.route=d.route;S.ri=0;compute();nearShape();goScroll=true;draw()}
+ else if(d.shape!=null){S.sel=d.shape;compute();nearShape();goScroll=true;draw();A.strum()}
+ else if(d.tune){const[i,k]=d.tune.split(',').map(Number),s=S.cfg.strings[i];s.m=Math.max(21,Math.min(96,s.m+k));S.sel=null;up()}
+ else if(d.view){leave();S.view=d.view;S.low='';upNear()}
+ else if(d.use){delete S.grp[S.cfg.id];const x=c0().strings[d.use];x.off=!x.off;S.sel=null;upNear()}
+ else if(d.ex){const n=+d.ex,x=c0().extra||[];c0().extra=x.includes(n)?x.filter(k=>k!=n):[...x,n].sort((a,b)=>a-b);S.sel=null;up()}
+ else if(d.rm){S.cfg.strings.splice(+d.rm,1);keep2();S.sel=null;up()}
+ else if(d.psave){const i=+d.psave,old=S.presets[i],os=S.slot;S.presets[i]={...clone(S.cfg),name:$('pn-'+i).value.trim()||S.cfg.name};S.slot=i;S.cfg.name=S.presets[i].name;draw();toast(`Saved “${S.presets[i].name}”`,()=>{S.presets[i]=old;S.slot=os;draw()})}
+ else if(d.pclear){const i=+d.pclear,old=S.presets[i],os=S.slot;S.presets[i]=null;draft[i]='';if(S.slot==i)S.slot=-1;draw();toast(`Cleared “${old.name}”`,()=>{S.presets[i]=old;S.slot=os;draw()})}});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^pn-(\d)$/);if(m){draft[m[1]]=e.target.value;if(S.presets[m[1]]&&e.target.value.trim()){S.presets[m[1]].name=e.target.value.trim();$('p-'+m[1]).textContent=e.target.value.trim();save()}}if(e.target.id=='on'&&naming){setLabel(naming.k,e.target.value.trim());save()}if(e.target.id=='bpm'){S.bpm=+e.target.value;save()}});
+document.addEventListener('focusout',e=>{const n=naming;if(e.target.id=='on'&&n)setTimeout(()=>naming==n&&document.activeElement!=$('on')&&nameDone(),200)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value,c=S.cfg;
+ if(d.of)return ownEdit(+d.of,v==''?null:v=='o'?'o':+v);if(d.note){c.strings[d.note].m=+v;S.sel=null;return up()}if(d.pair){c.strings[d.pair].pair=+v;return up()}if(d.start){c.strings[d.start].start=+v;S.sel=null;return up()}
+ halt();const H={qual(){if(v=='')return;if(S.layer=='prog'){S.prog=+v;S.gk=0;return upNear()}leave();if(S.layer=='mine')S.layer='chord';S.q=+v;S.low='';upNear()},lab(){S.lab=v;draw()},along(){S.along=t.checked;draw()},near(){S.near=t.checked;draw()},palong(){S.along=t.checked;draw()},pgrp(){S.grp[c.id]=v;upNear()},okeep(){const o=own(),s=ownCur();if(s&&o.at)o.fr=enc(s.fr);o.at=0;o.keep=t.checked;up()},all(){S.all=t.checked;draw()},low(){S.low=v;up()},
+ sroot(){S.sroot=+v;upNear()},grp(){S.grp[c.id]=v;leave();upNear()},back(){S.back=v;draw()},capo(){c.capo=+v;S.sel=null;goScroll=true;upNear()},capo5(){c.capo5=+v;S.sel=null;upNear()},uset(){if(!v)return;delete S.grp[c.id];const k=v=='all'?null:v.split(',').map(Number);c.strings.forEach((x,i)=>x.off=!!k&&!k.includes(i));S.sel=null;upNear()},dkey(){S.sroot=+v;upNear()},scale(){S.scale=+v;S.fam=Object.keys(FAM).find(k=>FAM[k].includes(+v))||'other';if(S.fam!='other')S.minor=FAM[S.fam][1]==+v;compute();nearShape();draw()},
+ tuning(){if(!v)return;const o=mk(base(c),v);if(o.strings.length==c.strings.length)o.strings.forEach((x,i)=>x.off=!!c.strings[i].off);c.strings=o.strings;c.len=o.len;c.reach=fitReach(c);S.sel=null;upNear()},
+ layout(){const was=c.layout.startsWith('dia'),is=v.startsWith('dia');c.layout=v;if(was&&!is)c.frets=24;if(is&&!was){c.frets=14;if(!c.extra?.length)c.extra=[6,13]}S.sel=null;up()},
+ play(){c.play=v;if(v=='bar'){c.partial=true;c.skip=4}else c.skip=base(c).play=='bar'?1:base(c).skip;S.sel=null;up()},reach(){c.reach=+v;up()},len(){const x=+v/(S.unit=='mm'?25.4:1);if(!(x>=5&&x<=60)){toast(`Enter a scale length from ${show(5)} to ${show(60)}`,null);$('toast').lastChild.hidden=true;return draw()}c.len=x;c.reach=fitReach(c);goScroll=true;up()},unit(){S.unit=v;draw()},partial(){c.partial=t.checked;up()},flip(){S.flips[c.id]=t.checked;draw()},lefty(){S.lefty=t.checked;goScroll=true;draw()}};
+ H[t.id]&&H[t.id]()});
+document.addEventListener('keydown',e=>{if(e.target.id=='on'&&!e.isComposing&&/^(Enter|Escape)$/.test(e.key)){e.preventDefault();return nameDone(e.key=='Escape',true)}if($('pdf').open||/INPUT|SELECT/.test(e.target.tagName)||e.target.id=='scroll'||e.metaKey||e.ctrlKey||e.altKey)return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();halt();if(S.layer=='scale'){if(R.length>1)A[d<0?'rprev':'rnext']()}else move(d)});
+/* ---- theme (auto, light, dark) and presentation mode, as on the other pages ---- */
+const root=document.documentElement,TKEY='fretboard-explorer-theme',THEMES=['auto','light','dark'];
+{let now='auto';try{now=localStorage.getItem(TKEY)||now}catch(e){}if(!THEMES.includes(now))now='auto';const name=()=>$('theme').textContent='Theme: '+now;name();
+ $('theme').addEventListener('click',()=>{now=THEMES[(THEMES.indexOf(now)+1)%3];const t=now=='auto'?root.dataset.given:now;if(t)root.dataset.theme=t;else delete root.dataset.theme;name();try{localStorage.setItem(TKEY,now)}catch(e){}})}
+const presenting=()=>root.hasAttribute('data-present'),mark=on=>{root.toggleAttribute('data-present',on);$('present').setAttribute('aria-pressed',on)};
+const present=on=>{mark(on);$('present-status').textContent=on?'Presentation mode on. Press Escape to exit.':'Presentation mode off.';goScroll=true;neck();
+ try{if(on&&document.fullscreenEnabled&&!document.fullscreenElement)root.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+$('present').addEventListener('click',()=>present(!presenting()));
+document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code=='KeyP'){e.preventDefault();present(!presenting())}else if(e.key=='Escape'&&presenting()&&!$('pdf').open&&e.target.id!='on')present(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&presenting())present(false)});
+if(new URLSearchParams(location.search).get('present')=='1')mark(true);
+const boot=h=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}const s=h&&h.cfg?h:old;if(s&&s.cfg&&Array.isArray(s.cfg.strings)){S={...S,...s};upgrade(S.cfg);if(S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==3)S.cfg=mk(INST.find(i=>i.id=='dul5'));if(!s.v&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.len==27)S.cfg.len=25;if((s.v||0)<3&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==5)S.cfg.strings.forEach((x,i)=>x.off=i<2);if(s.flip){INST.forEach(i=>S.flips[i.id]=true)}delete S.flip;if((s.v||0)<4)delete S.flips.dul3;S.v=4;S.presets.forEach(upgrade)}followScale();compute();if(!s)nearShape();draw();let w=0;const ro=new ResizeObserver(()=>{const n=$('scroll').clientWidth;if(n!=w){w=n;neck()}});ro.observe($('scroll'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+/* Installed as a desktop app from Claude, the page gives the app its icon: the tab icon, with the margin Mac icons have */
+(async()=>{const d=await window.claude?.use?.('desktop'),l=document.querySelector('link[rel=icon]');if(!d?.app?.dock||!l)return;const im=new Image,c=document.createElement('canvas');im.src=l.href;await im.decode();c.width=c.height=512;c.getContext('2d').drawImage(im,50,50,412,412);await d.app.dock.setIcon(c.toDataURL('image/png'))})().catch(e=>console.warn('App icon not set:',e));
+if(location.protocol=='file:'||location.hostname=='localhost')window.__t={get GR(){return GR},chs,families,change,grip,as,inversions,group,groups,get INV(){return INV},identify,get OWN(){return OWN},get E(){return E},lap,known,finger,walk,rig,hold,BOOK,INST,CH,SC,mk,search,routes,fretList,semi,eff,searchUsed,capoFrets,capo5Frets,get R(){return R},get shapes(){return shapes},midi,get S(){return S}};
+}</script></body></html>
