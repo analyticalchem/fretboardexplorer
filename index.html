@@ -94,6 +94,7 @@ main{display:grid;gap:16px}
 #pickb{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--hit);padding:4px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text-primary);line-height:1.15;list-style:none}
 #pickb::-webkit-details-marker{display:none}#pickb::after{content:"";flex:none;border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
 #pick[open]>#pickb{background:var(--text-primary);color:var(--surface)}
+#pickn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#pickn,.pickp button{overflow-wrap:anywhere}
 .pickp{position:absolute;z-index:8;left:0;top:calc(100% + 6px);width:min(40rem,calc(100vw - 64px));display:grid;gap:12px;justify-items:start;padding:14px 16px;background:var(--surface);border:2px solid var(--text-muted);border-radius:var(--radius);box-shadow:0 10px 30px #0004}
 .pickp .lb{flex:0 0 5.6rem}.pickp .chips{flex:1}
 /* ---------- The neck ---------- */
@@ -119,7 +120,7 @@ main{display:grid;gap:16px}
 .tabs{display:flex}.tabs button{min-height:max(2.5rem,var(--hit));padding:4px 14px;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--text-secondary)}
 .tabs button[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--accent)}
 .key{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}
-#helpb{width:var(--hit);padding:0;border-radius:50%;font-weight:700}
+#helpb{flex:none;width:var(--hit);padding:0;border-radius:50%;font-weight:700}
 .tp{display:grid;gap:12px;align-content:start;padding-top:14px}
 .spd{flex:0 1 14rem}.spd input{flex:1;height:var(--chip)}
 .now{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:.9rem;color:var(--text-secondary)}
@@ -169,7 +170,7 @@ dialog{width:min(440px,calc(100vw - 32px));padding:22px 24px;border:2px solid va
 dialog::backdrop{background:#0009}dialog[open]{display:grid;gap:14px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 4px}fieldset label.f{display:flex;min-height:2.1rem}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);padding:8px 10px 8px 18px;border-radius:10px;background:var(--text-primary);color:var(--surface);z-index:9}
-#toast button{background:var(--surface);color:var(--text-primary)}
+#toast button{flex:none;background:var(--surface);color:var(--text-primary)}
 /* ---------- Footer and the "from Instrumental Teaching" seal (brand kit: music version, at least 180px wide) ---------- */
 .site-footer{padding-block:18px 32px;font-size:.8rem;color:var(--text-muted)}
 .brand-seal{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap;vertical-align:middle;margin-left:.5em}
@@ -189,6 +190,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 4px}fiel
 html[data-present] :is(.eyebrow,.lede,.site-footer){display:none}
 html[data-present] .present-hint{display:block;margin-top:12px;color:var(--text-secondary)}
 @media(min-width:900px){html[data-present]{font-size:125%;--chip:2.2rem;--text-secondary:light-dark(#3a3936,#d6d5cb);--text-muted:light-dark(#55534f,#b3b1a7);--grid:light-dark(#cfcdc4,#3a3a37);--series-a:light-dark(#0c8259,#22b07f);--series-b:light-dark(#bf4a1d,#e8672f);--series-c:light-dark(#1f66c4,#4a93ec)}
+/* larger only as far as the page still fits one screen, where it can */
+@media(min-width:1024px) and (min-height:600px) and (orientation:landscape){html[data-present]{font-size:clamp(100%,min(100vw/64.1,100vh/37.6),125%)}}
 html[data-present] :is(.site-header,main){padding-inline:32px}html[data-present] main{gap:20px}
 html[data-present] :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-width:3px;outline-offset:3px}}
 /* ---------- One screen: on an iPad, a laptop or a projector nothing scrolls but the neck and the strip of shapes.
@@ -213,12 +216,12 @@ html[data-fit] .orow button{padding-inline:12px;white-space:nowrap}
 html[data-fit] #pch{flex-wrap:nowrap;gap:5px;overflow:auto hidden}html[data-fit] #pch button{flex:1 0 auto;padding-inline:8px;font-size:.8rem}
 /* the tabs: each one scrolls inside itself if it must */
 html[data-fit] #panel{display:flex;flex-direction:column;min-height:0;padding-top:4px}
-html[data-fit] .tabrow{flex:none}html[data-fit] .tones{gap:2px 12px;font-size:.82rem}
+html[data-fit] .tabrow{flex:none;flex-wrap:nowrap}html[data-fit] .tabs{flex:none}html[data-fit] .key{flex-wrap:nowrap}html[data-fit] #dkl{flex:none}html[data-fit] .tones{justify-content:flex-end;gap:0 10px;font-size:.8rem;line-height:1.35;white-space:nowrap}
 html[data-fit] .tp{flex:1 1 0;min-height:0;gap:4px;overflow:auto;padding:4px 3px 3px;margin-inline:-3px}html[data-fit] .tp .seg{padding:1px}html[data-fit] .tp .row{gap:5px 12px}html[data-fit] .spd{flex:1 1 7rem;max-width:18rem}
 /* the shapes: a strip that swipes sideways */
 html[data-fit] #tp-shapes{display:flex;gap:8px;overflow:hidden}html[data-fit] .head:has(#shctl){display:contents}
-html[data-fit] #shctl{flex:none;gap:6px}
-html[data-fit] #cards{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(auto-fill,minmax(5.9rem,1fr));grid-auto-columns:15rem;gap:6px;align-content:start;padding:3px;margin:-3px;overflow:auto hidden;overscroll-behavior-x:contain}
+html[data-fit] #shctl{flex:none;flex-flow:column nowrap;align-items:stretch;gap:6px;width:9.5rem;overflow:hidden auto}html[data-fit] #shctl>*{flex:none}html[data-fit] #shctl .f{display:grid;gap:2px;font-size:.82rem}html[data-fit] #shctl button{padding-inline:8px}
+html[data-fit] #cards{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(auto-fill,minmax(7.1rem,1fr));grid-auto-columns:15rem;gap:6px;align-content:start;padding:3px;margin:-3px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 html[data-fit] #cards:not(.groups)>button{grid-template-columns:6.4rem minmax(0,1fr);gap:0 8px;align-content:center;max-height:8.4rem;padding:6px 8px;overflow:hidden}
 html[data-fit] #cards:not(.groups)>button svg{grid-row:1/4;align-self:center;max-height:5.4rem}
 html[data-fit] #cards .tab{font-size:.82rem;white-space:nowrap}
@@ -226,7 +229,7 @@ html[data-fit] #cards :is(.also,.why){grid-row:1/-1;grid-column:auto;margin:0;ov
 html[data-fit] #cards:has(>.empty){display:block;overflow:auto}html[data-fit] .empty{padding:10px 14px}
 html[data-fit] #cards.groups{display:flex;flex-wrap:nowrap;gap:16px}
 html[data-fit] #cards.groups .fam{flex:none;display:flex;flex-direction:column;gap:4px;width:calc(var(--n)*11rem)}html[data-fit] #cards.groups h3{margin:0;font-size:.85rem}
-html[data-fit] #cards.groups .trio{flex:1 1 0;min-height:0;max-height:8.4rem;gap:6px;margin:0}
+html[data-fit] #cards.groups .trio{flex:1 0 auto;max-height:8.4rem;gap:6px;margin:0}
 html[data-fit] #cards.groups button{grid-template-columns:4.4rem minmax(0,1fr);gap:0 6px;align-content:center;padding:4px 6px;overflow:hidden}html[data-fit] #cards.groups button svg{grid-row:1/4;align-self:center;max-height:5rem}
 /* messages sit over the footer, clear of the shapes */
 html[data-fit] #toast{left:auto;right:12px;bottom:4px;transform:none;padding-block:3px}html[data-fit] #toast button{min-height:2.5rem}
@@ -237,22 +240,20 @@ html[data-fit] #setup .head{margin-bottom:4px}html[data-fit] #setup .note{font-s
 html[data-fit] .set{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.95fr);gap:0 20px;margin-top:8px}html[data-fit] .set>:first-child{grid-row:auto}
 html[data-fit] .set h3:not(:first-child){margin-top:12px}html[data-fit] .opts{gap:8px;margin-bottom:12px}html[data-fit] :is(.opts label:not(.c),#exrow){grid-template-columns:6.6rem minmax(0,1fr)}
 html[data-fit] .slot{grid-template-columns:1fr 1fr 1fr}html[data-fit] .slot input{grid-column:1/-1}html[data-fit] .slot button{padding-inline:8px}
-html[data-fit] .str{grid-template-columns:2.6rem var(--hit) minmax(4rem,1fr) var(--hit) minmax(4.6rem,1fr) minmax(4rem,.8fr) var(--hit);gap:5px}
+html[data-fit] .str{grid-template-columns:2.4rem var(--hit) minmax(3.5rem,1fr) var(--hit) minmax(3.9rem,1fr) minmax(3.5rem,.8fr) var(--hit);gap:4px}
 /* sideways: what plays on the left, the tabs beside it */
 html[data-fit=wide] #layer{order:0;flex:0 1 auto}html[data-fit=wide] .title-row{flex-wrap:nowrap}
 html[data-fit=wide] .toolbar{flex-wrap:nowrap}html[data-fit=wide] #pick{flex:1 1 8.5rem;max-width:11.5rem}html[data-fit=wide] .roots{order:0;flex:1 1 32.75rem;gap:4px;max-width:44rem}html[data-fit=wide] #qual{flex:1 1 9.5rem}html[data-fit=wide] #labl{flex:0 1 8rem}html[data-fit=wide] #lab{width:100%}
 html[data-fit=wide] #lower{grid-template:minmax(0,1fr)/minmax(0,23.5rem) minmax(0,1fr)}
 html[data-fit=wide] #player{display:flex;flex-direction:column;overflow:hidden auto}
 html[data-fit=wide] #player:not(.both) .part{flex:1 0 auto;display:flex;flex-direction:column}html[data-fit=wide] #player:not(.both) .prow{flex:1 0 auto;grid-template-columns:minmax(0,1fr);align-content:start}
-html[data-fit=wide] #lower:has(#player.both){grid-template-columns:clamp(23.5rem,40vw - 3.5rem,28rem) minmax(0,1fr)}html[data-fit=wide] #player.both #scalebar{padding-top:6px}html[data-fit=wide] #player.both .prow{grid-template-columns:auto minmax(0,1fr);gap:10px}
+html[data-fit=wide] #lower:has(#player.both){grid-template-columns:clamp(23.5rem,40vw - 1.9rem,28rem) minmax(0,1fr)}html[data-fit=wide] #player.both #scalebar{padding-top:6px}html[data-fit=wide] #player.both .prow{grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
 html[data-fit=wide] #player.both .tr{grid-template-columns:var(--hit) 5.6rem var(--hit);gap:5px}html[data-fit=wide] #player.both .tr button{padding-inline:4px;font-size:.88rem}html[data-fit=wide] #player.both .tr span{display:none}
-html[data-fit=wide] #player.both .now{font-size:.8rem;line-height:1.3}html[data-fit=wide] #player.both .now b{font-size:1.05rem}html[data-fit=wide] #player.both :is(#now span:nth-of-type(n+3),#snow .tab,#snow span:nth-of-type(n+3)){display:none}
-html[data-fit=wide] #shctl{flex-flow:column nowrap;align-items:stretch;width:9.5rem;overflow:hidden auto}html[data-fit=wide] #shctl>*{flex:none}html[data-fit=wide] #shctl .f{display:grid;gap:2px;font-size:.82rem}html[data-fit=wide] #shctl button{padding-inline:8px}
+html[data-fit=wide] #player.both .now{font-size:.8rem;line-height:1.3}html[data-fit=wide] #player.both .now b{font-size:1rem}html[data-fit=wide] #player.both .dt{display:none}
 html[data-fit=wide] #cards.groups .note{display:none}
 /* upright: what plays above the tabs */
 html[data-fit=tall] #lower{display:flex;flex-direction:column;min-height:19rem}html[data-fit=tall] #player{flex:none}html[data-fit=tall] #panel{flex:1 1 0}
 html[data-fit=tall] #player.both #scalebar{padding-top:6px}
-html[data-fit=tall] #tp-shapes{flex-direction:column}
 html[data-fit=tall] .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[data-fit=tall] .set>:first-child{grid-column:1/-1}
 </style></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -274,14 +275,14 @@ html[data-fit=tall] .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[
 <button data-a="setup">Instrument setup…</button></div></details>
 <div class="roots" id="roots" role="group" aria-label="Chord root"></div>
 <select id="qual" aria-label="Chord type"></select>
-<label class="f" id="labl"><span>Labels</span> <select id="lab"></select></label></div>
+<label class="f" id="labl"><span>Labels</span> <select id="lab" aria-label="Labels"></select></label></div>
 <div id="stage"><div id="scroll" tabindex="0" role="region" aria-label="Fretboard, scrolls sideways"><div class="nk"><svg id="neck" role="img"></svg><div id="tunes" role="group" aria-label="String tuning"></div></div></div></div>
 </section>
 <div id="lower">
 <section class="card" id="player" aria-label="Play">
 <div class="part" id="chordbar">
 <div class="prow"><div class="tr"><button data-a="prev" aria-label="Previous shape">‹ <span>Previous</span></button><button class="go" data-a="strum">Play chord</button><button data-a="next" aria-label="Next shape"><span>Next</span> ›</button></div><div class="now" id="now" aria-live="polite"></div></div>
-<div class="row vrow"><div class="seg" id="view" role="group" aria-label="Which chord shapes"></div><label class="f" id="grpl"><span>On</span> <select id="grp" aria-label="Strings for the inversions"></select></label><label class="f" id="usl"><span>On</span> <select id="uset" aria-label="Chord strings"></select></label></div></div>
+<div class="row vrow"><div class="seg" id="view" role="group" aria-label="Which chord shapes"></div><label class="f" id="grpl"><span>On</span> <select id="grp" aria-label="On strings, for the inversions"></select></label><label class="f" id="usl"><span>On</span> <select id="uset" aria-label="On strings, for the chord"></select></label></div></div>
 <div class="part" id="progbar">
 <div class="prow"><div class="tr"><button data-a="prev" aria-label="Previous group">‹ <span>Previous</span></button><button class="go" data-a="gplay" id="gplay">Play group</button><button data-a="next" aria-label="Next group"><span>Next</span> ›</button></div><div class="now" id="pnow" aria-live="polite"></div></div>
 <div class="chips" id="pch" role="group" aria-label="Chords in this group"></div></div>
@@ -308,7 +309,7 @@ html[data-fit=tall] .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[
 <div class="row" id="chordopt"><button data-a="oseed" id="oseed">Edit this shape</button><label class="f"><input type="checkbox" id="along"> Other shapes up the neck</label><label class="f"><input type="checkbox" id="all"> Every chord tone</label><label class="f"><input type="checkbox" id="near"> Stay near the last chord</label></div>
 <div class="row" id="uses"><span class="lb" id="usel">Chord strings</span><div class="chips" id="use" role="group" aria-labelledby="usel"></div></div>
 <div class="row" id="progopt"><div class="seg" id="pset" role="group" aria-label="Which chord shapes to group"></div><label class="f" id="pgrl">On <select id="pgrp"></select></label><label class="f"><input type="checkbox" id="palong"> Show the other chords</label></div>
-<div class="row"><label class="f" id="cpl">Capo <select id="capo"></select></label><label class="f" id="c5l"><span id="c5t">5th string capo</span> <select id="capo5"></select></label><button data-a="match" id="match">Match neck capo</button><button data-a="pdf" id="pdfb">Save as PDF</button><button data-a="setup">Instrument setup…</button></div></div>
+<div class="row"><label class="f" id="cpl">Capo <select id="capo"></select></label><label class="f" id="c5l"><span id="c5t">5th string capo</span> <select id="capo5"></select></label><button data-a="match" id="match">Match neck capo</button><button data-a="pdf" id="pdfb">Save as PDF</button><button data-a="setup" id="setupo">Instrument setup…</button></div></div>
 </section></div>
 <section class="card" id="setup" aria-labelledby="su" hidden><div class="head"><h2 id="su" tabindex="-1">Instrument Setup</h2><div class="row"><button data-a="reset" id="reset">Reset</button><button class="go" data-a="setupx" id="setupx">Done</button></div></div>
 <p class="note" id="inote"></p>
@@ -795,11 +796,11 @@ function draw(){
   html($('ofr'),order(E).map(i=>{const s=E.strings[i],v=oc?oc.fr[i]:o.fr[i],cv=v==null?'':v==s.start||v=='o'?'o':v;return`<label class="f">${N1(i)} ${FL[mod(s.m,12)]} <select id="of-${i}" data-of="${i}">${opt('','Muted',cv==='')+opt('o','Open',cv=='o')+frets.filter(f=>f.s>s.start).map(f=>opt(f.s,'Fret '+f.l,f.s===cv)).join('')}</select></label>`}).join(''));
   $('okeep').checked=o.keep;$('okl').hidden=!o.fr.some((f,i)=>f=='o'&&!E.strings[i].short);$('oother').hidden=!oc?.id;$('oother').textContent=`Other ${oc?.id?cName():''} shapes`;$('oclear').disabled=$('osave').disabled=!oc;$('ostrum').disabled=!oc;$('oprev').disabled=$('onext').disabled=OWN.length<2;
   drawKept()}
- html($('now'),cur?`${big(cName())}<span>${title(cur)}</span><span class="tab" title="Low string first">${tab(cur)}</span>${canF&&cur.fing?`<span title="Low string first">fingers ${cur.fr.map((f,i)=>f==null?'x':fin(cur.fg[i])||'0').join(' ')}</span>`:''}<span>${detail(cur)}</span>${moves(cur)?`<span>${moves(cur)}</span>`:''}${E.cap?`<span>${likeT()}</span>`:''}`:`${big(cName())}<span>No playable shape with this setup</span>`);
+ html($('now'),cur?`${big(cName())}<span>${title(cur)}</span><span class="tab" title="Low string first">${tab(cur)}</span>${canF&&cur.fing?`<span title="Low string first">fingers ${cur.fr.map((f,i)=>f==null?'x':fin(cur.fg[i])||'0').join(' ')}</span>`:''}<span class="dt">${detail(cur)}</span>${moves(cur)?`<span class="dt">${moves(cur)}</span>`:''}${E.cap?`<span>${likeT()}</span>`:''}`:`${big(cName())}<span>No playable shape with this setup</span>`);
  $('near').checked=S.near;$('along').checked=S.along;$('all').checked=S.all;$('bpm').value=S.bpm;
  const sc=SC[S.scale],sn=spell(sRoot(),sc.d),r=R[S.ri];
  const lost=(()=>{if(!r)return 0;const have=new Set(r.p.map(p=>midi(...p))),a=[...have],pc=sc.d.map(x=>mod(sRoot()+semi(x),12));let k=0;for(let t=Math.min(...a);t<=Math.max(...a);t++)if(pc.includes(mod(t,12))&&!have.has(t))k++;return k})();
- html($('snow'),`${big(sn[0]+' '+sc.n.charAt(0).toLowerCase()+sc.n.slice(1))}<span class="tab">${sList().join(' ')}</span><span>${r?r.name+(/fret $/.test(r.name)?flabel(r.at)+capT():''):'No path fits this neck'}</span>${r?`<span>${r.ch} string change${r.ch==1?'':'s'}${canF?`, ${r.sh||'no'} hand shift${r.sh==1?'':'s'}`:''}</span>`:''}${scaleFits(sc)?'':`<span>${cName()} has notes outside this scale</span>`}${lost?`<span>${lost} scale ${lost>1?'notes have':'note has'} no spot on this path</span>`:''}`);
+ html($('snow'),`${big(sn[0]+' '+sc.n.charAt(0).toLowerCase()+sc.n.slice(1))}<span class="tab">${sList().join(' ')}</span><span>${r?r.name+(/fret $/.test(r.name)?flabel(r.at)+capT():''):'No path fits this neck'}</span>${r?`<span class="dt">${r.ch} string change${r.ch==1?'':'s'}${canF?`, ${r.sh||'no'} hand shift${r.sh==1?'':'s'}`:''}</span>`:''}${scaleFits(sc)?'':`<span>${cName()} has notes outside this scale</span>`}${lost?`<span>${lost} scale ${lost>1?'notes have':'note has'} no spot on this path</span>`:''}`);
  html($('fam'),[['full','Full scale'],['penta','Pentatonic'],['blues','Blues']].map(([k,t])=>btn(S.fam==k,`id="f-${k}" data-fam="${k}"`,t)).join(''));
  {const par=parentOf(sc);html($('back'),[['path','Path only'],['scale','All notes in the scale'],...(par?[['full','Full '+par.n.replace('Natural m','m').replace('Major','major')]]:[]),['all','All 12 notes']].map(([k,t])=>opt(k,t,k==backing())).join(''))}
  for(const k of['sroot','dkey'])html($(k),SH.map((s,i)=>opt(i,s==FL[i]?s:s+' / '+FL[i],S.sroot==i)).join(''));
@@ -842,12 +843,12 @@ function draw(){
  html($('ft'),PF.slice(1).map((f,k)=>`<tr><td>${f.l}</td><td>${show(dist(c.len,f.s))}</td><td>${show(dist(c.len,f.s)-dist(c.len,PF[k].s))}</td></tr>`).join(''));
  $('partial').checked=c.partial;$('flip').checked=flipped();$('lefty').checked=S.lefty;
  html($('slots'),S.presets.map((p,i)=>`<div class="slot"><input id="pn-${i}" maxlength="28" aria-label="Preset ${i+1} name" placeholder="Name preset ${i+1}" value="${esc(p?p.name:draft[i]||'')}"><button id="ps-${i}" data-psave="${i}">${p?'Replace':'Save here'}</button><button id="pl-${i}" data-slot="${i}" ${p?'':'disabled'}>Load</button><button id="pc-${i}" data-pclear="${i}" ${p?'':'disabled'}>Clear</button></div>`).join(''));
- neck();save()}
+ neck();reveal();save()}
 /* ---- the tabs under the neck: each mode remembers the one it had open ---- */
 const TABS=['shapes','scale','edit','opts'],tabNow=()=>{const l=S.layer,t=S.tabs[l];return t&&!(t=='scale'&&l!='scale'&&l!='both')&&!(t=='edit'&&l!='mine')?t:l=='scale'?'scale':l=='mine'?'edit':'shapes'};
 const tabs=()=>{const now=tabNow(),l=S.layer;$('tab-scale').hidden=l!='scale'&&l!='both';$('tab-edit').hidden=l!='mine';
  for(const k of TABS){const on=k==now,b=$('tab-'+k);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('tp-'+k).hidden=!on}
- $('panel').classList.toggle('results',now=='shapes');if(now!='shapes')$('helpb').hidden=true;reveal()};
+ $('panel').classList.toggle('results',now=='shapes');if(now!='shapes')$('helpb').hidden=true};
 /* brings the chosen shape into the strip, once for each new choice, so a strip swiped elsewhere stays there. Only the strip moves, never the page */
 let revealed='';const reveal=()=>{const c=$('cards'),b=c.querySelector('[aria-pressed=true]');if(!b||!root.dataset.fit||!c.clientWidth){if(!root.dataset.fit)revealed='';return}const key=S.layer+b.id;if(key==revealed)return;revealed=key;
  const r=(b.closest('.fam')||b).getBoundingClientRect(),q=c.getBoundingClientRect();if(r.left<q.left||r.right>q.right)c.scrollLeft+=r.left-q.left-Math.max(6,(q.width-r.width)/2)};
@@ -928,7 +929,7 @@ const A={match(){const c=S.cfg;c.capo5=c.capo?peg(c)+c.capo:0;S.sel=null;upNear(
 const pickShut=back=>{const p=$('pick');if(!p.open)return false;p.open=false;if(back)$('pickb').focus({preventScroll:true});return true};
 for(const k of['pointerdown','focusin'])document.addEventListener(k,e=>{if(!e.target.closest?.('#pick'))pickShut()});
 /* Instrument Setup is a page of its own, in place of the neck and what is under it */
-const setup=on=>{const was=!$('setup').hidden;pickShut();if(on==was)return;$('setup').hidden=!on;$('board').hidden=$('lower').hidden=on;stop();halt();if(on){$('main').scrollTop=$('setup').scrollTop=0;$('su').focus({preventScroll:true})}else{goScroll=true;revealed='';neck();reveal();$('pickb').focus({preventScroll:true})}scrollTo(0,0)};
+let opener='pickb';const setup=(on,back=true)=>{const was=!$('setup').hidden,picked=pickShut();if(on==was)return;if(on)opener=picked?'pickb':'setupo';$('setup').hidden=!on;$('board').hidden=$('lower').hidden=on;stop();halt();if(on){$('main').scrollTop=$('setup').scrollTop=0;$('su').focus({preventScroll:true})}else{goScroll=true;revealed='';neck();reveal();if(back)($(opener).offsetParent?$(opener):$('pickb')).focus({preventScroll:true})}scrollTo(0,0)};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if(q){const[i,f]=q.dataset.cell.split(':').map(Number),s=ownCur(),v=f==E.strings[i].start?'o':f;if(s?.fr[i]===f)ownEdit(i,null);else{ownEdit(i,v);play([[i,f]],.5)}return}
  const at=e.target.closest('[data-at]');if(at){own().at=+at.dataset.at;goScroll=at.tagName=='BUTTON';up();A.strum();return}
  if(!e.target.closest('#gplay'))halt();const gk=e.target.closest('[data-gk]');if(gk){pick(gk.dataset.gi==null?null:+gk.dataset.gi,+gk.dataset.gk);A.strum();return}
@@ -943,7 +944,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if
  else if(d.root&&S.layer=='prog'){S.sroot=+d.root;S.gk=0;upNear()}
  else if(d.pset){S.pset=d.pset;upNear()}
  else if(d.root){if(+d.root!=S.root)leave();S.root=+d.root;upNear()}
- else if(d.layer){setup(false);if(d.layer=='prog'&&S.layer!='prog'){const i=chs().findIndex(x=>x.r==S.root&&x.q==S.q);if(i<0){S.sroot=S.root;S.gk=0}else S.gk=i}S.layer=d.layer;stop();goScroll=true;up()}
+ else if(d.layer){setup(false,false);if(d.layer=='prog'&&S.layer!='prog'){const i=chs().findIndex(x=>x.r==S.root&&x.q==S.q);if(i<0){S.sroot=S.root;S.gk=0}else S.gk=i}S.layer=d.layer;stop();goScroll=true;up()}
  else if(d.fam){S.fam=d.fam;followScale();compute();nearShape();goScroll=true;draw()}
  else if(d.mode){S.minor=d.mode=='1';if(S.fam=='other')S.fam='full';followScale();compute();nearShape();goScroll=true;draw()}
  else if(d.route){S.route=d.route;S.ri=0;compute();nearShape();goScroll=true;draw()}
@@ -974,9 +975,9 @@ const root=document.documentElement,TKEY='fretboard-explorer-theme',THEMES=['aut
 {let now='auto';try{now=localStorage.getItem(TKEY)||now}catch(e){}if(!THEMES.includes(now))now='auto';const name=()=>$('theme').textContent='Theme: '+now;name();
  $('theme').addEventListener('click',()=>{now=THEMES[(THEMES.indexOf(now)+1)%3];const t=now=='auto'?root.dataset.given:now;if(t)root.dataset.theme=t;else delete root.dataset.theme;name();try{localStorage.setItem(TKEY,now)}catch(e){}})}
 /* ---- one screen or a stacked page ---- */
-/* data-fit says how the page is laid out: wide or tall fills the window, and none stacks. Sizes count in units of the text size, so presentation mode's larger text needs a larger window. The page's own height is used because an on-screen keyboard doesn't change it. */
+/* data-fit says how the page is laid out: wide or tall fills the window, and none stacks. Sizes count in units of the text size, so presentation mode's larger text needs a larger window. Media queries measure the whole window: a scroll bar, a pinch zoom or an on-screen keyboard doesn't change them. */
 const remScale=()=>parseFloat(getComputedStyle(root).fontSize)/16||1;
-const fitScreen=()=>{const z=remScale(),w=root.clientWidth/z,h=root.clientHeight/z,fit=w>=740&&h>=900&&(w<1024||h>w)?'tall':w>=1024&&h>=600?'wide':'';if(fit==(root.dataset.fit||''))return;if(fit)root.dataset.fit=fit;else delete root.dataset.fit;goScroll=true;revealed=''};
+const fitScreen=()=>{const z=remScale(),is=(w,h,more='')=>matchMedia(`(min-width:${w*z}px) and (min-height:${h*z}px)${more}`).matches,fit=is(740,900)&&(!is(1024,0)||is(0,0,' and (orientation:portrait)'))?'tall':is(1024,600)?'wide':'';if(fit==(root.dataset.fit||''))return;if(fit)root.dataset.fit=fit;else delete root.dataset.fit;goScroll=true;revealed=''};
 addEventListener('resize',fitScreen);
 const presenting=()=>root.hasAttribute('data-present'),mark=on=>{root.toggleAttribute('data-present',on);$('present').setAttribute('aria-pressed',on);fitScreen()};
 const present=on=>{mark(on);$('present-status').textContent=on?'Presentation mode on. Press Escape to exit.':'Presentation mode off.';goScroll=true;neck();reveal();
