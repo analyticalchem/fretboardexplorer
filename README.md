@@ -12,6 +12,7 @@ An interactive chord and scale finder for fretted and bowed string instruments. 
 - **Scale paths:** full, pentatonic and blues scales as a route across the strings, alone or over a chord shape.
 - **My shape:** tap in a shape, name it, slide it up the neck, and save it.
 - **Sound and print:** hear any chord or path, and save the views you choose as a PDF.
+- **One screen:** on an iPad, a laptop or a projector the neck and its controls fit the window without scrolling the page; on a phone they stack.
 
 ## Accessibility and presentation mode
 

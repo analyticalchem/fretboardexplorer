@@ -69,8 +69,9 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--accent)}
 /* ---------- Header ---------- */
 .site-header,main,.site-footer{padding-inline:24px}
 .site-header{padding-block:28px 14px}
-.title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.title-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
 .header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#layer{order:1;flex:1 1 100%}#layer button{flex:1 1 auto}
 .eyebrow{margin-bottom:6px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
 .title-rule{display:flex;gap:4px;width:260px;max-width:100%;margin-top:12px}
 .title-rule span{flex:1;height:5px;border-radius:1px;background:var(--series-a)}
@@ -81,15 +82,22 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--accent)}
 main{display:grid;gap:16px}
 .card{background:var(--surface);border:2px solid var(--text-muted);border-radius:var(--radius);padding:18px 20px}
 .card.results{border-style:dashed}
-.toolbar{display:grid;gap:10px}
-.toolbar .lb{flex:0 0 5.6rem}.toolbar .chips{flex:1}
-.roots{display:grid;grid-template-columns:repeat(12,minmax(2.5rem,1fr));flex:1 1 30rem;max-width:44rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pick{flex:1 1 9rem;max-width:14rem}#qual{flex:2 1 10rem}
+.roots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));order:1;flex:1 1 100%}
 .roots button{padding:0;font-weight:600}
 .head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .card-sub{margin-top:4px;color:var(--text-secondary)}
 .note{color:var(--text-secondary);font-size:.875rem;max-width:80ch}.note+.note{margin-top:8px}
+/* the instrument drop-down */
+#pick{position:relative;margin:0}
+#pickb{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--hit);padding:4px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text-primary);line-height:1.15;list-style:none}
+#pickb::-webkit-details-marker{display:none}#pickb::after{content:"";flex:none;border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
+#pick[open]>#pickb{background:var(--text-primary);color:var(--surface)}
+.pickp{position:absolute;z-index:8;left:0;top:calc(100% + 6px);width:min(40rem,calc(100vw - 64px));display:grid;gap:12px;justify-items:start;padding:14px 16px;background:var(--surface);border:2px solid var(--text-muted);border-radius:var(--radius);box-shadow:0 10px 30px #0004}
+.pickp .lb{flex:0 0 5.6rem}.pickp .chips{flex:1}
 /* ---------- The neck ---------- */
-#stage{margin-block:14px}
+#stage{margin-top:14px}
 #scroll{overflow-x:auto}#scroll.pan{cursor:grab}#scroll.held,#scroll.held *{cursor:grabbing!important}
 #neck{display:block;user-select:none;-webkit-user-select:none}.nk{position:relative;width:max-content}
 #neck text{font:700 13px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -100,10 +108,20 @@ main{display:grid;gap:16px}
 .tn select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
 [data-k],[data-go],[data-at],[data-cell],[data-gk]{cursor:pointer}
 [data-k].hit circle{stroke:var(--pick);stroke-width:6}@media(hover:hover){[data-cell]:hover{fill:#fab21955}}
-/* ---------- Under the neck ---------- */
-.bar{display:grid;gap:14px}
-.part{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--grid)}
-.end{margin-left:auto}
+/* ---------- Under the neck: what plays, then the tabs ---------- */
+#lower{display:grid;gap:16px}
+#player{display:grid;gap:14px}#player.both #scalebar{padding-top:14px;border-top:1px solid var(--grid)}
+.part{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:21rem minmax(0,1fr);gap:8px 16px;align-items:center}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.tr button{padding-inline:12px;white-space:nowrap}
+.tr>:first-child{grid-column:1}.tr>.go{grid-column:2}.tr>:last-child{grid-column:3}
+.tabrow{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--grid)}
+.tabs{display:flex}.tabs button{min-height:max(2.5rem,var(--hit));padding:4px 14px;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--text-secondary)}
+.tabs button[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}
+#helpb{width:var(--hit);padding:0;border-radius:50%;font-weight:700}
+.tp{display:grid;gap:12px;align-content:start;padding-top:14px}
+.spd{flex:0 1 14rem}.spd input{flex:1;height:var(--chip)}
 .now{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:.9rem;color:var(--text-secondary)}
 .now b{font:700 1.5rem/1.2 var(--font-display);color:var(--text-primary)}
 /* Bodoni Moda has no sharp or flat sign, so those use the text font */
@@ -119,7 +137,7 @@ main{display:grid;gap:16px}
 .kept>*+*{margin-left:-1px}.kept>:first-child{border-radius:8px 0 0 8px}.kept>:last-child{border-radius:0 8px 8px 0}
 .kept input{width:12.5rem}.kept button.t{padding:0 12px;flex:none}.kept button:last-child:not(.t){min-width:var(--hit);padding:0;font-size:1.15rem}
 /* ---------- Shapes ---------- */
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.6rem,1fr));gap:10px;margin-top:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.6rem,1fr));gap:10px}#cards .why{grid-column:1/-1}
 #cards button[data-shape],#cards button[data-at],#cards button[data-gi]{display:grid;gap:4px;align-content:start;padding:10px;text-align:left;font-weight:400;border-radius:10px;background:var(--surface-2)}
 #cards button[aria-pressed=true]{outline:2px solid var(--text-primary);outline-offset:1px;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #cards button[aria-pressed=true]:focus-visible{outline:3px solid var(--accent)}
@@ -132,7 +150,8 @@ main{display:grid;gap:16px}
 .empty{grid-column:1/-1;display:grid;gap:12px;justify-items:start;padding:18px 20px;background:var(--surface-2);border-radius:10px}
 .empty button{background:var(--surface)}
 /* ---------- Setup ---------- */
-.set{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:18px}
+.set{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 36px;margin-top:18px}.set>:first-child{grid-row:1/3}
+.set h3:not(:first-child){margin-top:20px}#len{width:6.5rem}
 .str{display:grid;grid-template-columns:4.5rem var(--hit) minmax(4.6rem,1fr) var(--hit) minmax(6.9rem,1.2fr) minmax(5.75rem,1fr) var(--hit);gap:6px;align-items:center;margin-bottom:6px}
 .str b{font-weight:600}.str button{padding:0;font-size:1.15rem}.str select{padding:0 6px;width:100%}
 .str.h{font-size:.82rem;color:var(--text-secondary);margin-bottom:2px}
@@ -158,11 +177,11 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 4px}fiel
 :root[data-theme=dark] .brand-light{display:none}:root[data-theme=dark] .brand-seal .brand-dark{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand-light{display:none}:root:not([data-theme=light]) .brand-seal .brand-dark{display:block}}
 /* ---------- Smaller screens ---------- */
-@media(max-width:900px){.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.set>:first-child{grid-row:auto}}
 @media(max-width:620px){.site-header,main,.site-footer{padding-inline:16px}.site-header{padding-block:20px 12px}.eyebrow{display:none}.title-row{flex-wrap:wrap;gap:12px}h1{font-size:min(2rem,7.3vw)}.title-rule{width:200px;margin-top:8px}
-:root{--chip:2.25rem}.chips button,.seg button{padding:3px 9px;font-size:.8rem}.toolbar{gap:8px}.toolbar .row{gap:4px 12px}
-.card{padding:14px}.toolbar .lb{flex-basis:100%}.toolbar .chips{flex-basis:100%}.roots{grid-template-columns:repeat(6,1fr);flex-basis:100%}
-.end{margin-left:0}
+:root{--chip:2.25rem}.chips button,.seg button{padding:3px 9px;font-size:.8rem}.pickp .row{gap:4px 12px}
+.card{padding:14px}.pickp .lb,.pickp .chips{flex-basis:100%}.roots{grid-template-columns:repeat(6,1fr)}#labl{order:2}#pick,#qual{flex:1 1 40%}
+.prow{grid-template-columns:minmax(0,1fr)}.tabs button{padding-inline:10px}
 .str{grid-template-columns:3.25rem var(--hit) minmax(0,1fr) var(--hit) var(--hit);padding-bottom:8px}.str.h{display:none}.str>:nth-child(7){grid-area:1/5}.str>:nth-child(5){grid-column:1/4;grid-row:2}.str>:nth-child(6){grid-column:4/6;grid-row:2}
 .opts label,#exrow{grid-template-columns:7.4rem minmax(0,1fr)}.slot{grid-template-columns:1fr 1fr 1fr}.slot input{grid-column:1/-1}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -172,74 +191,150 @@ html[data-present] .present-hint{display:block;margin-top:12px;color:var(--text-
 @media(min-width:900px){html[data-present]{font-size:125%;--chip:2.2rem;--text-secondary:light-dark(#3a3936,#d6d5cb);--text-muted:light-dark(#55534f,#b3b1a7);--grid:light-dark(#cfcdc4,#3a3a37);--series-a:light-dark(#0c8259,#22b07f);--series-b:light-dark(#bf4a1d,#e8672f);--series-c:light-dark(#1f66c4,#4a93ec)}
 html[data-present] :is(.site-header,main){padding-inline:32px}html[data-present] main{gap:20px}
 html[data-present] :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-width:3px;outline-offset:3px}}
+/* ---------- One screen: on an iPad, a laptop or a projector nothing scrolls but the neck and the strip of shapes.
+   The script sets data-fit to wide or tall when the window has the room (see fitScreen); without it the page stacks, as on a phone. ---------- */
+html[data-fit]{overflow:hidden;overscroll-behavior:none}
+html[data-fit] body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+html[data-fit] :is(.eyebrow,.lede,.present-hint,.sht){display:none}
+html[data-fit] :is(.site-header,main,.site-footer){padding-inline:12px}
+html[data-fit] .site-header{flex:none;padding-block:5px}
+html[data-fit] .title-row{align-items:center;gap:4px 12px}html[data-fit] .header-actions{flex-wrap:nowrap}html[data-fit] .header-actions button{padding-inline:12px}
+html[data-fit] h1{font-size:1.5rem;white-space:nowrap}html[data-fit] .title-rule{width:100%;margin-top:4px}html[data-fit] .title-rule span{height:4px}
+html[data-fit] #layer{flex-wrap:nowrap}
+html[data-fit] main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden auto}
+html[data-fit] .card{padding:8px 12px}
+html[data-fit] #board{flex:none}html[data-fit] #stage{margin-top:8px}
+html[data-fit] :is(#labl,.vrow .f)>span{display:none}
+html[data-fit] #lower{flex:1 1 0;min-height:10.4rem;gap:8px}
+html[data-fit] :is(#player,.part){gap:6px}html[data-fit] .prow{gap:6px 14px}
+html[data-fit] .now{gap:0 12px;font-size:.875rem;line-height:1.4}html[data-fit] .now b{font-size:1.3rem}
+html[data-fit] :is(.vrow,.orow){flex-wrap:nowrap;gap:8px}html[data-fit] .vrow .seg{flex:none;flex-wrap:nowrap}html[data-fit] .vrow .seg button{padding-inline:10px}html[data-fit] .vrow .f{flex:1 1 0}html[data-fit] .vrow select{width:100%}
+html[data-fit] .orow button{padding-inline:12px;white-space:nowrap}
+html[data-fit] #pch{flex-wrap:nowrap;gap:5px;overflow:auto hidden}html[data-fit] #pch button{flex:1 0 auto;padding-inline:8px;font-size:.8rem}
+/* the tabs: each one scrolls inside itself if it must */
+html[data-fit] #panel{display:flex;flex-direction:column;min-height:0;padding-top:4px}
+html[data-fit] .tabrow{flex:none}html[data-fit] .tones{gap:2px 12px;font-size:.82rem}
+html[data-fit] .tp{flex:1 1 0;min-height:0;gap:4px;overflow:auto;padding:4px 3px 3px;margin-inline:-3px}html[data-fit] .tp .seg{padding:1px}html[data-fit] .tp .row{gap:5px 12px}html[data-fit] .spd{flex:1 1 7rem;max-width:18rem}
+/* the shapes: a strip that swipes sideways */
+html[data-fit] #tp-shapes{display:flex;gap:8px;overflow:hidden}html[data-fit] .head:has(#shctl){display:contents}
+html[data-fit] #shctl{flex:none;gap:6px}
+html[data-fit] #cards{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(auto-fill,minmax(5.9rem,1fr));grid-auto-columns:15rem;gap:6px;align-content:start;padding:3px;margin:-3px;overflow:auto hidden;overscroll-behavior-x:contain}
+html[data-fit] #cards:not(.groups)>button{grid-template-columns:6.4rem minmax(0,1fr);gap:0 8px;align-content:center;max-height:8.4rem;padding:6px 8px;overflow:hidden}
+html[data-fit] #cards:not(.groups)>button svg{grid-row:1/4;align-self:center;max-height:5.4rem}
+html[data-fit] #cards .tab{font-size:.82rem;white-space:nowrap}
+html[data-fit] #cards :is(.also,.why){grid-row:1/-1;grid-column:auto;margin:0;overflow:auto}html[data-fit] #cards .also .note{font-size:.8rem}
+html[data-fit] #cards:has(>.empty){display:block;overflow:auto}html[data-fit] .empty{padding:10px 14px}
+html[data-fit] #cards.groups{display:flex;flex-wrap:nowrap;gap:16px}
+html[data-fit] #cards.groups .fam{flex:none;display:flex;flex-direction:column;gap:4px;width:calc(var(--n)*11rem)}html[data-fit] #cards.groups h3{margin:0;font-size:.85rem}
+html[data-fit] #cards.groups .trio{flex:1 1 0;min-height:0;max-height:8.4rem;gap:6px;margin:0}
+html[data-fit] #cards.groups button{grid-template-columns:4.4rem minmax(0,1fr);gap:0 6px;align-content:center;padding:4px 6px;overflow:hidden}html[data-fit] #cards.groups button svg{grid-row:1/4;align-self:center;max-height:5rem}
+/* messages sit over the footer, clear of the shapes */
+html[data-fit] #toast{left:auto;right:12px;bottom:4px;transform:none;padding-block:3px}html[data-fit] #toast button{min-height:2.5rem}
+html[data-fit] .site-footer{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:2px 4px;font-size:.72rem}html[data-fit][data-present] .site-footer{display:none}html[data-fit][data-present] main{padding-bottom:10px}
+/* Instrument Setup takes the whole window */
+html[data-fit] #setup{flex:1 1 0;min-height:0;overflow:auto;padding:10px 16px}
+html[data-fit] #setup .head{margin-bottom:4px}html[data-fit] #setup .note{font-size:.82rem}
+html[data-fit] .set{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.95fr);gap:0 20px;margin-top:8px}html[data-fit] .set>:first-child{grid-row:auto}
+html[data-fit] .set h3:not(:first-child){margin-top:12px}html[data-fit] .opts{gap:8px;margin-bottom:12px}html[data-fit] :is(.opts label:not(.c),#exrow){grid-template-columns:6.6rem minmax(0,1fr)}
+html[data-fit] .slot{grid-template-columns:1fr 1fr 1fr}html[data-fit] .slot input{grid-column:1/-1}html[data-fit] .slot button{padding-inline:8px}
+html[data-fit] .str{grid-template-columns:2.6rem var(--hit) minmax(4rem,1fr) var(--hit) minmax(4.6rem,1fr) minmax(4rem,.8fr) var(--hit);gap:5px}
+/* sideways: what plays on the left, the tabs beside it */
+html[data-fit=wide] #layer{order:0;flex:0 1 auto}html[data-fit=wide] .title-row{flex-wrap:nowrap}
+html[data-fit=wide] .toolbar{flex-wrap:nowrap}html[data-fit=wide] #pick{flex:1 1 8.5rem;max-width:11.5rem}html[data-fit=wide] .roots{order:0;flex:1 1 32.75rem;gap:4px;max-width:44rem}html[data-fit=wide] #qual{flex:1 1 9.5rem}html[data-fit=wide] #labl{flex:0 1 8rem}html[data-fit=wide] #lab{width:100%}
+html[data-fit=wide] #lower{grid-template:minmax(0,1fr)/minmax(0,23.5rem) minmax(0,1fr)}
+html[data-fit=wide] #player{display:flex;flex-direction:column;overflow:hidden auto}
+html[data-fit=wide] #player:not(.both) .part{flex:1 0 auto;display:flex;flex-direction:column}html[data-fit=wide] #player:not(.both) .prow{flex:1 0 auto;grid-template-columns:minmax(0,1fr);align-content:start}
+html[data-fit=wide] #lower:has(#player.both){grid-template-columns:clamp(23.5rem,40vw - 3.5rem,28rem) minmax(0,1fr)}html[data-fit=wide] #player.both #scalebar{padding-top:6px}html[data-fit=wide] #player.both .prow{grid-template-columns:auto minmax(0,1fr);gap:10px}
+html[data-fit=wide] #player.both .tr{grid-template-columns:var(--hit) 5.6rem var(--hit);gap:5px}html[data-fit=wide] #player.both .tr button{padding-inline:4px;font-size:.88rem}html[data-fit=wide] #player.both .tr span{display:none}
+html[data-fit=wide] #player.both .now{font-size:.8rem;line-height:1.3}html[data-fit=wide] #player.both .now b{font-size:1.05rem}html[data-fit=wide] #player.both :is(#now span:nth-of-type(n+3),#snow .tab,#snow span:nth-of-type(n+3)){display:none}
+html[data-fit=wide] #shctl{flex-flow:column nowrap;align-items:stretch;width:9.5rem;overflow:hidden auto}html[data-fit=wide] #shctl>*{flex:none}html[data-fit=wide] #shctl .f{display:grid;gap:2px;font-size:.82rem}html[data-fit=wide] #shctl button{padding-inline:8px}
+html[data-fit=wide] #cards.groups .note{display:none}
+/* upright: what plays above the tabs */
+html[data-fit=tall] #lower{display:flex;flex-direction:column;min-height:19rem}html[data-fit=tall] #player{flex:none}html[data-fit=tall] #panel{flex:1 1 0}
+html[data-fit=tall] #player.both #scalebar{padding-top:6px}
+html[data-fit=tall] #tp-shapes{flex-direction:column}
+html[data-fit=tall] .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[data-fit=tall] .set>:first-child{grid-column:1/-1}
 </style></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="title-row"><div>
+<header class="site-header"><div class="title-row"><div class="brand">
 <p class="eyebrow">Music Theory · Interactive</p>
 <h1>Fretboard Explorer</h1>
 <div class="title-rule" aria-hidden="true"><span></span><span></span><span></span></div>
 <p class="lede">Find playable chord shapes up the neck, follow scale paths, and build shapes of your own.</p>
 <p class="present-hint">Alt + Shift + P toggles · Esc exits</p></div>
+<div class="seg" id="layer" role="group" aria-label="Show on the neck"></div>
 <div class="header-actions"><button id="theme" class="ghost" type="button" title="Switch between automatic, light and dark colors">Theme: auto</button><button id="present" class="ghost" type="button" aria-pressed="false" title="Larger text and controls for projecting. Escape exits.">Present</button></div>
 </div></header>
 <main id="main">
-<section class="card" aria-labelledby="nh"><h2 id="nh" class="visually-hidden">Fretboard</h2>
-<div class="toolbar">
-<div class="row"><span class="lb" id="il">Instrument</span><div class="chips" id="inst" role="group" aria-labelledby="il"></div></div>
+<section class="card" id="board" aria-labelledby="nh"><h2 id="nh" class="visually-hidden">Fretboard</h2>
+<div class="toolbar" id="bar">
+<details id="pick"><summary id="pickb"><span class="visually-hidden">Instrument: </span><span id="pickn"></span></summary>
+<div class="pickp"><div class="row"><span class="lb" id="il">Instrument</span><div class="chips" id="inst" role="group" aria-labelledby="il"></div></div>
 <div class="row"><span class="lb" id="ml">My presets</span><div class="chips" id="mine" role="group" aria-labelledby="ml"></div></div>
-<div class="row"><span class="lb" id="rl">Chord</span><div class="roots" id="roots" role="group" aria-label="Chord root"></div>
-<select id="qual" aria-label="Chord type"></select></div></div>
+<button data-a="setup">Instrument setup…</button></div></details>
+<div class="roots" id="roots" role="group" aria-label="Chord root"></div>
+<select id="qual" aria-label="Chord type"></select>
+<label class="f" id="labl"><span>Labels</span> <select id="lab"></select></label></div>
 <div id="stage"><div id="scroll" tabindex="0" role="region" aria-label="Fretboard, scrolls sideways"><div class="nk"><svg id="neck" role="img"></svg><div id="tunes" role="group" aria-label="String tuning"></div></div></div></div>
-<div class="bar">
-<div class="row"><div class="seg" id="layer" role="group" aria-label="Show on the neck"></div>
-<label class="f">Labels <select id="lab"></select></label><label class="f" id="dkl">in the key of <select id="dkey"></select></label>
-<label class="f" id="cpl">Capo <select id="capo"></select></label><label class="f" id="c5l"><span id="c5t">5th string capo</span> <select id="capo5"></select></label><button data-a="match" id="match">Match neck capo</button><div class="tones" id="tones"></div><button data-a="pdf" id="pdfb" class="end">Save as PDF</button></div>
-<div class="part" id="chordbar"><div class="now" id="now" aria-live="polite"></div>
-<div class="row"><div class="seg" id="view" role="group" aria-label="Which chord shapes"></div><label class="f" id="grpl">On <select id="grp"></select></label></div>
-<div class="row" id="uses"><label class="f">Chord strings <select id="uset"></select></label><div class="chips" id="use" role="group" aria-label="Strings used for chords"></div></div>
-<div class="row"><button data-a="prev" aria-label="Previous shape">‹ Previous</button><button data-a="next" aria-label="Next shape">Next ›</button><button class="go" data-a="strum">Play chord</button><button data-a="oseed" id="oseed">Edit this shape</button>
-<label class="f"><input type="checkbox" id="along"> Other shapes up the neck</label><label class="f"><input type="checkbox" id="all"> Every chord tone</label><label class="f"><input type="checkbox" id="near"> Stay near the last chord</label></div></div>
-<div class="part" id="progbar"><div class="now" id="pnow" aria-live="polite"></div>
-<div class="row"><div class="seg" id="pset" role="group" aria-label="Which chord shapes to group"></div><label class="f" id="pgrl">On <select id="pgrp"></select></label></div>
-<div class="chips" id="pch" role="group" aria-label="Chords in this group"></div>
-<div class="row"><button data-a="prev">‹ Previous group</button><button data-a="next">Next group ›</button><button class="go" data-a="gplay" id="gplay">Play group</button><label class="f"><input type="checkbox" id="palong"> Show the other chords</label></div></div>
-<div class="part" id="ownbar"><div class="now" id="onow" aria-live="polite"></div>
+</section>
+<div id="lower">
+<section class="card" id="player" aria-label="Play">
+<div class="part" id="chordbar">
+<div class="prow"><div class="tr"><button data-a="prev" aria-label="Previous shape">‹ <span>Previous</span></button><button class="go" data-a="strum">Play chord</button><button data-a="next" aria-label="Next shape"><span>Next</span> ›</button></div><div class="now" id="now" aria-live="polite"></div></div>
+<div class="row vrow"><div class="seg" id="view" role="group" aria-label="Which chord shapes"></div><label class="f" id="grpl"><span>On</span> <select id="grp" aria-label="Strings for the inversions"></select></label><label class="f" id="usl"><span>On</span> <select id="uset" aria-label="Chord strings"></select></label></div></div>
+<div class="part" id="progbar">
+<div class="prow"><div class="tr"><button data-a="prev" aria-label="Previous group">‹ <span>Previous</span></button><button class="go" data-a="gplay" id="gplay">Play group</button><button data-a="next" aria-label="Next group"><span>Next</span> ›</button></div><div class="now" id="pnow" aria-live="polite"></div></div>
+<div class="chips" id="pch" role="group" aria-label="Chords in this group"></div></div>
+<div class="part" id="ownbar">
+<div class="prow"><div class="tr"><button data-a="oprev" id="oprev" aria-label="Down the neck">‹ <span>Down</span></button><button class="go" data-a="strum" id="ostrum">Play chord</button><button data-a="onext" id="onext" aria-label="Up the neck"><span>Up</span> ›</button></div><div class="now" id="onow" aria-live="polite"></div></div>
+<div class="row orow"><button data-a="osave" id="osave">Save shape</button><button data-a="oother" id="oother"></button><button data-a="oclear" id="oclear">Clear</button></div></div>
+<div class="part" id="scalebar">
+<div class="prow"><div class="tr"><button data-a="rprev" id="rprev">‹ <span>Lower</span></button><button class="go" data-a="run">Play scale</button><button data-a="rnext" id="rnext"><span>Higher</span> ›</button></div><div class="now" id="snow" aria-live="polite"></div></div></div>
+</section>
+<section class="card" id="panel" aria-label="Shapes and settings">
+<div class="tabrow"><div class="tabs" id="tabs" role="tablist" aria-label="Shapes and settings"><button type="button" role="tab" id="tab-shapes" data-tab="shapes" aria-controls="tp-shapes">Shapes</button><button type="button" role="tab" id="tab-scale" data-tab="scale" aria-controls="tp-scale">Scale</button><button type="button" role="tab" id="tab-edit" data-tab="edit" aria-controls="tp-edit">Edit</button><button type="button" role="tab" id="tab-opts" data-tab="opts" aria-controls="tp-opts">Options</button></div>
+<div class="key"><label class="f" id="dkl">in the key of <select id="dkey"></select></label><div class="tones" id="tones"></div><button class="ghost" data-a="help" id="helpb" aria-label="How to read these shapes" title="How to read these shapes">?</button></div></div>
+<div class="tp" id="tp-shapes" role="tabpanel" aria-labelledby="tab-shapes"><div class="head"><div class="sht"><h2 id="sh1">Chord Shapes</h2><p class="card-sub" id="sh2"></p></div><div class="row" id="shctl"><label class="f">Lowest note <select id="low"></select></label><button data-a="more" id="more"></button></div></div><div id="cards"></div></div>
+<div class="tp" id="tp-scale" role="tabpanel" aria-labelledby="tab-scale">
+<div class="row"><label class="f">Key <select id="sroot"></select></label><div class="seg" id="mode" role="group" aria-label="Major or minor key"></div><div class="seg" id="fam" role="group" aria-label="Scale family"></div></div>
+<div class="row"><div class="seg" id="route" role="group" aria-label="Scale path"></div><label class="f spd">Speed <input type="range" id="bpm" min="60" max="240" step="10"></label></div>
+<div class="row"><label class="f">All scales <select id="scale"></select></label><label class="f">Notes shown <select id="back"></select></label></div></div>
+<div class="tp" id="tp-edit" role="tabpanel" aria-labelledby="tab-edit">
 <div class="row" id="ofr" role="group" aria-label="Fret for each string"></div>
-<div class="row"><button data-a="oprev" id="oprev">‹ Down the neck</button><button data-a="onext" id="onext">Up the neck ›</button><button class="go" data-a="strum" id="ostrum">Play chord</button><button data-a="osave" id="osave">Save shape</button><button data-a="oother" id="oother"></button><button data-a="oclear" id="oclear">Clear</button>
-<label class="f" id="okl"><input type="checkbox" id="okeep"> Keep open strings open as it moves</label></div>
-<p class="note">Tap the neck to place a note, and tap it again to mute that string. Tap a chord name above the neck to jump to that copy.</p>
-<div class="row" id="osv"><b class="lb">Saved shapes</b><div class="row" id="osl"></div></div></div>
-<div class="part" id="scalebar"><div class="now" id="snow" aria-live="polite"></div>
-<div class="row"><label class="f">Key <select id="sroot"></select></label><div class="seg" id="mode" role="group" aria-label="Major or minor key"></div><div class="seg" id="fam" role="group" aria-label="Scale family"></div>
-<label class="f">All scales <select id="scale"></select></label><label class="f">Notes shown <select id="back"></select></label></div>
-<div class="row"><div class="seg" id="route" role="group" aria-label="Scale path"></div>
-<span class="row" id="rstep"><button data-a="rprev" aria-label="Previous path">‹ Lower</button><button data-a="rnext" aria-label="Next path">Higher ›</button></span>
-<button class="go" data-a="run">Play scale</button><label class="f">Speed <input type="range" id="bpm" min="60" max="240" step="10" style="width:7rem"></label></div></div>
-</div></section>
-<section class="card results" id="shapes" aria-labelledby="sh1"><div class="head"><div><h2 id="sh1">Chord Shapes</h2><p class="card-sub" id="sh2"></p></div><div class="row" id="shctl"><label class="f">Lowest note <select id="low"></select></label><button data-a="more" id="more"></button></div></div><p class="note" id="ivn"></p><p class="note" id="fkey"></p><div id="cards"></div></section>
-<section class="card" id="setup" aria-labelledby="su"><div class="head"><h2 id="su">Instrument Setup</h2><button data-a="reset" id="reset">Reset</button></div>
+<label class="f" id="okl"><input type="checkbox" id="okeep"> Keep open strings open as it moves</label>
+<div class="row" id="osv"><b class="lb">Saved shapes</b><div class="row" id="osl"></div></div>
+<p class="note">Tap the neck to place a note, and tap it again to mute that string. Tap a chord name above the neck to jump to that copy.</p></div>
+<div class="tp" id="tp-opts" role="tabpanel" aria-labelledby="tab-opts">
+<div class="row" id="chordopt"><button data-a="oseed" id="oseed">Edit this shape</button><label class="f"><input type="checkbox" id="along"> Other shapes up the neck</label><label class="f"><input type="checkbox" id="all"> Every chord tone</label><label class="f"><input type="checkbox" id="near"> Stay near the last chord</label></div>
+<div class="row" id="uses"><span class="lb" id="usel">Chord strings</span><div class="chips" id="use" role="group" aria-labelledby="usel"></div></div>
+<div class="row" id="progopt"><div class="seg" id="pset" role="group" aria-label="Which chord shapes to group"></div><label class="f" id="pgrl">On <select id="pgrp"></select></label><label class="f"><input type="checkbox" id="palong"> Show the other chords</label></div>
+<div class="row"><label class="f" id="cpl">Capo <select id="capo"></select></label><label class="f" id="c5l"><span id="c5t">5th string capo</span> <select id="capo5"></select></label><button data-a="match" id="match">Match neck capo</button><button data-a="pdf" id="pdfb">Save as PDF</button><button data-a="setup">Instrument setup…</button></div></div>
+</section></div>
+<section class="card" id="setup" aria-labelledby="su" hidden><div class="head"><h2 id="su" tabindex="-1">Instrument Setup</h2><div class="row"><button data-a="reset" id="reset">Reset</button><button class="go" data-a="setupx" id="setupx">Done</button></div></div>
 <p class="note" id="inote"></p>
 <div class="set"><div><h3>Strings and tuning</h3>
-<div class="opts" style="margin-bottom:14px"><label>Tuning <select id="tuning"></select></label>
+<div class="opts"><label>Tuning <select id="tuning"></select></label>
 <label for="x1">Strings <span class="step"><button id="x1" data-a="sdel" aria-label="Remove lowest string">−</button><output id="scount"></output><button id="x2" data-a="sadd" aria-label="Add a lower string">+</button><button id="x3" data-a="saddh" class="w">Add higher string</button></span></label></div>
 <div class="str h"><span>String</span><span></span><span>Open note</span><span></span><span>Pair</span><span>Starts at</span><span></span></div>
-<div id="strs"></div><div style="margin-top:26px"><h3>My presets</h3><div id="slots"></div><p class="note">Presets save the strings, chord strings, tuning, capo, frets, scale length and playing settings. They stay in this browser.</p></div></div>
+<div id="strs"></div></div>
 <div><h3>Neck and playing</h3><div class="opts">
 <label for="y1">Frets <span class="step"><button id="y1" data-a="fdel" aria-label="Fewer frets">−</button><output id="fcount"></output><button id="y2" data-a="fadd" aria-label="More frets">+</button></span></label>
 <label>Fret layout <select id="layout"><option value="chrom">Chromatic</option><option value="dia">Diatonic (dulcimer)</option><option value="none">Fretless</option></select></label>
 <div id="exrow"><b id="exl">Extra frets</b><div><div class="chips" id="ex" role="group" aria-labelledby="exl"></div><details id="exd"><summary>Less common extra frets</summary><div class="chips" id="ex2" role="group" aria-label="Less common extra frets"></div></details></div></div>
-<label for="len">Scale length <span class="step"><input id="len" type="number" inputmode="decimal" min="5" max="60" step="any" style="width:7rem"><select id="unit" aria-label="Unit"><option value="in">inches</option><option value="mm">mm</option></select></span></label>
+<label for="len">Scale length <span class="step"><input id="len" type="number" inputmode="decimal" min="5" max="60" step="any"><select id="unit" aria-label="Unit"><option value="in">inches</option><option value="mm">mm</option></select></span></label>
 <label>Played with <select id="play"><option value="finger">Fingers</option><option value="bar">Slide bar</option><option value="bow">Bowed double stops</option></select></label>
 <label>Longest stretch <select id="reach"></select></label>
 <label class="c"><input type="checkbox" id="partial"> Allow shapes with notes left out</label>
 <label class="c"><input type="checkbox" id="flip"> Put the low string on top</label>
-<label class="c"><input type="checkbox" id="lefty"> Left-handed neck</label></div>
+<label class="c"><input type="checkbox" id="lefty"> Left-handed neck</label></div></div>
+<div><h3>My presets</h3><div id="slots"></div><p class="note">Presets save the strings, chord strings, tuning, capo, frets, scale length and playing settings. They stay in this browser.</p>
 <h3>Fret positions</h3><p class="note" id="lnote"></p><details id="fd"><summary>Measurements from the nut</summary><div class="scroll"><table><thead><tr><th id="fh">Fret</th><th>From nut</th><th>From previous</th></tr></thead><tbody id="ft"></tbody></table></div><button data-a="copy" id="copy">Copy measurements</button></details>
 </div></div></section>
 </main>
 <footer class="site-footer">Fretboard Explorer, an interactive chord and scale finder; all sound is generated in the browser.
 <span class="brand-seal">from <a href="https://instrumentalteaching.com/"><img class="brand-light" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-10 -97 1053.62 124%22 width=%222107%22 height=%22248%22 role=%22img%22 aria-labelledby=%22t%22%3E%3Ctitle id=%22t%22%3EInstrumental Teaching one-line logo and seal%3C/title%3E%3Cdefs%3E%3CclipPath id=%22O1musick%22%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform=%22translate(-8 -95) scale(1)%22%3E%3Cpath d=%22M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%228.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22 fill=%22%23c0561f%22/%3E%3C/g%3E%3Cg transform=%22translate(118.72 0)%22%3E%3Cg transform=%22translate(5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -64.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(26 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(77 0)%22%3E%3Cpath d=%22M31 -44.5 L13.5 -44.5 Q5.5 -44.5 5.5 -36.5 L5.5 -33 Q5.5 -25 13.5 -25 L24 -25 Q32 -25 32 -17 L32 -13.5 Q32 -5.5 24 -5.5 L5.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(122 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(161.5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L25 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(199 0)%22%3E%3Cpath d=%22M5.5 -44.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.5 -44.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(251 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L21 -44.5 Q31 -44.5 31 -34.5 L31 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31 -44.5 L46.5 -44.5 Q56.5 -44.5 56.5 -34.5 L56.5 -5.5%22 fill=%22none%22 stroke=%22%23c0561f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(322 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(374 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(424 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(462.5 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(515 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(670.72 0)%22%3E%3Cg transform=%22translate(2 0)%22%3E%3Cpath d=%22M5.5 -64.5 L40.5 -64.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M23 -64.5 L23 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(40 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(91 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(142.5 0)%22%3E%3Cpath d=%22M34 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L34 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(191 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(245.7 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-2.7 -64.5 a8.2 8.2 0 1 0 16.4 0 a8.2 8.2 0 1 0 -16.4 0 Z M2 -64.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z%22 fill=%22%23c0561f%22 fill-rule=%22evenodd%22/%3E%3C/g%3E%3Cg transform=%22translate(269.4 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(320.4 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 5 Q37 17 25 17 L8 17%22 fill=%22none%22 stroke=%22%2315181c%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="Instrumental Teaching" width="187" height="22"><img class="brand-dark" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-10 -97 1053.62 124%22 width=%222107%22 height=%22248%22 role=%22img%22 aria-labelledby=%22t%22%3E%3Ctitle id=%22t%22%3EInstrumental Teaching one-line logo and seal, for dark backgrounds%3C/title%3E%3Cdefs%3E%3CclipPath id=%22O2musick%22%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform=%22translate(-8 -95) scale(1)%22%3E%3Cpath d=%22M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%228.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M56.23 40.5 A7.4879999999999995 7.4879999999999995 0 0 0 45 46.99 L45 73.01 A7.4879999999999995 7.4879999999999995 0 0 0 56.23 79.5 L78.77 66.48 A7.4879999999999995 7.4879999999999995 0 0 0 78.77 53.52 Z%22 fill=%22%23e8672f%22/%3E%3C/g%3E%3Cg transform=%22translate(118.72 0)%22%3E%3Cg transform=%22translate(5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -64.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(26 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(77 0)%22%3E%3Cpath d=%22M31 -44.5 L13.5 -44.5 Q5.5 -44.5 5.5 -36.5 L5.5 -33 Q5.5 -25 13.5 -25 L24 -25 Q32 -25 32 -17 L32 -13.5 Q32 -5.5 24 -5.5 L5.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(122 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(161.5 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L25 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(199 0)%22%3E%3Cpath d=%22M5.5 -44.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.5 -44.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(251 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L21 -44.5 Q31 -44.5 31 -34.5 L31 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31 -44.5 L46.5 -44.5 Q56.5 -44.5 56.5 -34.5 L56.5 -5.5%22 fill=%22none%22 stroke=%22%23e8672f%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(322 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(374 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(424 0)%22%3E%3Cpath d=%22M11 -62 L11 -15.5 Q11 -5.5 21 -5.5 L26 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(462.5 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(515 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(670.72 0)%22%3E%3Cg transform=%22translate(2 0)%22%3E%3Cpath d=%22M5.5 -64.5 L40.5 -64.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M23 -64.5 L23 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(40 0)%22%3E%3Cpath d=%22M5.5 -25 L37 -25 L37 -32.5 Q37 -44.5 25 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L33 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(91 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(142.5 0)%22%3E%3Cpath d=%22M34 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L34 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(191 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -66.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(245.7 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-2.7 -64.5 a8.2 8.2 0 1 0 16.4 0 a8.2 8.2 0 1 0 -16.4 0 Z M2 -64.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z%22 fill=%22%23e8672f%22 fill-rule=%22evenodd%22/%3E%3C/g%3E%3Cg transform=%22translate(269.4 0)%22%3E%3Cpath d=%22M5.5 -5.5 L5.5 -44.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M5.5 -44.5 L24.5 -44.5 Q36.5 -44.5 36.5 -32.5 L36.5 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(320.4 0)%22%3E%3Cpath d=%22M37 -44.5 L17.5 -44.5 Q5.5 -44.5 5.5 -32.5 L5.5 -17.5 Q5.5 -5.5 17.5 -5.5 L37 -5.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37 -44.5 L37 5 Q37 17 25 17 L8 17%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="Instrumental Teaching" width="187" height="22"></a></span></footer>
 <p id="present-status" class="visually-hidden" role="status"></p>
+<dialog id="help" aria-labelledby="hh"><h2 id="hh">How to Read the Shapes</h2><p class="note" id="ivn"></p><p class="note" id="fkey"></p><div class="row"><button class="go" data-a="helpx">Close</button></div></dialog>
 <dialog id="pdf" aria-labelledby="ph"><h2 id="ph">Save as PDF</h2><p class="note">Saves the current chord, key and instrument as pages you can print.</p>
 <fieldset><legend>Include</legend><label class="f"><input type="checkbox" id="o-chord"> Chord shapes on the neck</label><label class="f" id="o-pl"><input type="checkbox" id="o-prog"> Chord group on the neck</label><label class="f"><input type="checkbox" id="o-scale"> Scale path on the neck</label><label class="f"><input type="checkbox" id="o-both"> Both on one neck</label><label class="f"><input type="checkbox" id="o-mine"> My shape up the neck</label><label class="f"><input type="checkbox" id="o-cards"> Shape diagrams listed on the page</label><label class="f"><input type="checkbox" id="o-meas"> Fret measurements</label></fieldset>
 <label class="f"><input type="checkbox" id="o-white" checked> White neck, to save ink</label><label class="f">Paper <select id="o-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
@@ -442,10 +537,10 @@ function routes(c,pcs,rootPc,kind){
  return[{name:'Whole neck, lowest root to highest',at:0,...walk(c,P,q=>max*.92*q/Math.max(1,P.length-1))}]}
 /* ---- state ---- */
 const KEY='fretboard-explorer-1';
-let S={v:4,view:'inv',grp:{},back:'scale',cfg:mk(INST[0]),slot:-1,tun:null,root:7,q:0,sel:null,prev:null,near:true,owns:{},kept:[],layer:'chord',lab:'note',along:true,all:false,low:'',more:false,flips:{},lefty:false,sroot:7,minor:false,unit:'in',scale:2,fam:'penta',route:'box',ri:0,bpm:140,presets:[null,null,null],prog:0,pset:'std',gi:null,gk:0};
+let S={v:4,view:'inv',grp:{},back:'scale',cfg:mk(INST[0]),slot:-1,tun:null,root:7,q:0,sel:null,prev:null,near:true,owns:{},kept:[],layer:'chord',lab:'note',along:true,all:false,low:'',more:false,flips:{},lefty:false,sroot:7,minor:false,unit:'in',scale:2,fam:'penta',route:'box',ri:0,bpm:140,tabs:{},presets:[null,null,null],prog:0,pset:'std',gi:null,gk:0};
 let E=eff(S.cfg),PF=[],shapes=[],map=[],R=[],undo=null,frets=[],goScroll=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const html=(el,s)=>{const a=document.activeElement,id=a&&el.contains(a)&&a.id;el.innerHTML=s;if(id&&$(id))$(id).focus()};
+const html=(el,s)=>{const a=document.activeElement,id=a&&el.contains(a)&&a.id;el.innerHTML=s;if(id&&$(id))$(id).focus({preventScroll:true})};
 const order=c=>{const o=c.strings.map((s,i)=>i);return flipped()?o:o.reverse()},flipped=()=>S.flips[S.cfg.id]??!!base(S.cfg).flip,chord=()=>CH[S.q],cNames=()=>{const g=S.layer=='prog'&&chs().find(x=>x.r==S.root&&x.q==S.q);return g?spellWith(g.nm,chord().d).names:spell(S.root,chord().d)},cName=()=>cNames()[0]+chord().s,sRoot=()=>S.sroot;
 const FAM={full:[0,1],penta:[2,3],blues:[4,5]};
 const followScale=()=>{if(S.fam!='other')S.scale=FAM[S.fam][+S.minor]};
@@ -593,8 +688,12 @@ const INV6=['#7db4f2','#6fcfa6','#c3bbf8','#f5a47e','#f2a5ba','#cfd096'],
  DARK={wood:null,edge:'#efe6cf',nut:'#f7f1e1',fret:'#d8d6cd',ghost:'#ffffff38',num:'#c3c2b7',out:'#e1e0d9',half:'#f0834f',str:'#fff',mute:'#ffb3a3',muteOff:'#ffb3a3',route:'#fff',ring:'#fff',ringOff:'#fff',other:INV6[0],alt:INV6[1],inv:INV6,hole:'#20120ccc',on:'#fab219',bar:'#e1e0d9',shade:'#0007',steel:'#e6e5df',bronze:'#d9a766'},
  SCREEN={...DARK,edge:'var(--neck-edge)',nut:'var(--neck-nut)',num:'var(--text-secondary)',half:'var(--neck-half)',muteOff:'var(--critical-text)',ringOff:'var(--text-primary)',casing:INK},
  PAPER={wood:['#fff','#fff'],edge:'#8a8880',nut:'#2b2a28',fret:'#8a8880',ghost:'#c3c2b7',num:'#3a3936',out:'#3a3936',half:'#a8431a',str:INK,mute:'#b02f2f',muteOff:'#b02f2f',route:INK,ring:INK,ringOff:INK,other:'#a3c9f3',alt:'#a3dcc2',inv:['#a3c9f3','#a3dcc2','#d2ccf8','#f5b99c','#f2b9c9','#d5d6a8'],hole:'#fffffff2',on:'#fab219',bar:'#9a988f',shade:'#0b0b0b1f',steel:'#6f6d68',bronze:'#9a7440'};
-function build(ly,cw,K,live){
- const c=E,cap=c.cap,wood=K.wood||c.wood,n=c.strings.length,max=PF[PF.length-1].s,span=1-2**(-max/12),GL=78,gap=n>7?34:40,mine=ly=='mine',prog=ly=='prog',tagged=mine||prog||INV&&ly!='scale',T=tagged&&cap?54:34,tiny=Math.min(...PF.slice(1).map((f,k)=>(2**(-PF[k].s/12)-2**(-f.s/12))/span)),W=GL+26+Math.max(Math.max(cw-GL-26,25/tiny)*Math.min(3,c.len/base(c).len),20/tiny),H=T+gap*n+34;
+const GL=78,usualGap=()=>E.strings.length>7?34:40;
+/* the size of the neck drawing for a box cw wide: gap is the space per string, min the least width of the narrowest fret, need the width below which it scrolls */
+const neckBox=(ly,cw,gap,min)=>{const c=E,max=PF[PF.length-1].s,span=1-2**(-max/12),T=(ly=='mine'||ly=='prog'||INV&&ly!='scale')&&c.cap?54:34,tiny=Math.min(...PF.slice(1).map((f,k)=>(2**(-PF[k].s/12)-2**(-f.s/12))/span)),long=Math.min(3,c.len/base(c).len),need=GL+26+Math.max(min*long,Math.min(20,min))/tiny;
+ return{T,need,W:Math.max(GL+26+(cw-GL-26)*long,need),H:T+gap*c.strings.length+34}};
+function build(ly,cw,K,live,gap=usualGap(),min=25){
+ const c=E,cap=c.cap,wood=K.wood||c.wood,n=c.strings.length,max=PF[PF.length-1].s,mine=ly=='mine',prog=ly=='prog',{T,W,H}=neckBox(ly,cw,gap,min);
  const wp=s=>{const r=(1-2**(-s/12))/(1-2**(-max/12));return GL+(W-GL-26)*r};
  const wx=s=>wp(s+cap);X=x=>S.lefty?W-x:x;const Y=i=>T+gap*((flipped()?i:n-1-i)+.5);
  const line=c.layout=='none'||c.play=='bar';
@@ -645,7 +744,14 @@ function build(ly,cw,K,live){
  let cells='';if(mine&&live)c.strings.forEach((s,i)=>frets.forEach((f,k)=>{if(f.s<s.start)return;const y=Y(i)-gap/2;let a,b;if(f.s==s.start){b=s.short||cap?wx(f.s):GL-3;a=b-(s.short||cap?30:33)}else if(line){a=(wx(frets[k-1].s)+wx(f.s))/2;b=(wx(f.s)+wx(frets[k+1]?.s??f.s+1))/2;if(frets[k-1].s==s.start)a=Math.max(a,wx(s.start)+4)}else{a=wx(frets[k-1].s);b=wx(f.s)}cells+=`<rect ${rx(a,Math.min(b,W))} y="${y}" height="${gap}" fill="transparent" data-cell="${i}:${f.s}"/>`}));
  return{W,H,wx,cur,rt,svg:o+under+top+cells,alt:`${c.name} neck. ${mine&&cur?'Your shape '+tab(cur)+', '+ownName(cur):showC&&cur?cName()+' at '+tab(cur):''} ${showS&&rt?SC[S.scale].n+', '+rt.name:''}`}}
 const noteOpts=v=>{let o='';for(let m=Math.min(21,v);m<=Math.max(96,v);m++)o+=opt(m,SH[m%12]==FL[m%12]?nn(m):SH[m%12]+'/'+nn(m),m==v);return o};
-function neck(){const Z=parseFloat(getComputedStyle(document.documentElement).fontSize)/16||1,tn=[],{W,H,wx,cur,rt,svg,alt}=build(S.layer,$('scroll').clientWidth/Z,SCREEN,tn),v=$('neck');v.classList.toggle('edit',S.layer=='mine');
+/* On one screen the neck gets the height the rest can spare: first larger strings and dots, if that adds no sideways scrolling, then wider string spacing.
+   Working from the main area, never from the neck's own card, keeps a resize from setting off another one. */
+const neckFit=z=>{const n=E.strings.length,usual=usualGap(),fit=root.dataset.fit;if(!fit)return{zoom:1,gap:usual,min:25};
+ const cw=$('scroll').clientWidth/z,all=$('main').clientHeight/z-8-($('board').offsetHeight-$('scroll').offsetHeight)/z,free=all-(fit=='tall'?Math.max(S.layer=='both'?440:360,all*.42):Math.max(212,all*.34)),{T,H,need}=neckBox(S.layer,cw,usual,25);
+ /* a neck a little too long for the screen squeezes its last frets rather than scroll */
+ const min=need>cw&&neckBox(S.layer,cw,usual,18).need<=cw?18:25,least=n>7?34:36;
+ const zoom=Math.max(1,Math.min(1.35,free/H,cw/need));return{zoom,gap:Math.max(least,Math.min(50,Math.floor((free/zoom-T-34)/n))),min}};
+function neck(){if($('board').hidden)return;const z=remScale(),{zoom,gap,min}=neckFit(z),Z=z*zoom,tn=[],{W,H,wx,cur,rt,svg,alt}=build(S.layer,$('scroll').clientWidth/Z,SCREEN,tn,gap,min),v=$('neck');v.classList.toggle('edit',S.layer=='mine');
  html($('tunes'),tn.sort((a,b)=>b.i-a.i).map(({i,y,gap})=>{const x=S.cfg.strings[i];return`<label class="tn" style="${S.lefty?'right':'left'}:2px;top:${(y-gap/2)*Z}px;height:${gap*Z}px" title="Change this string’s note"><span>${FL[mod(x.m,12)]}</span><select id="tn-${i}" data-note="${i}" aria-label="Tune string ${S.cfg.strings.length-i}">${noteOpts(x.m)}</select></label>`}).join(''));
  v.setAttribute('width',W*Z);v.setAttribute('height',H*Z);v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.setAttribute('aria-label',alt);v.innerHTML=svg;$('scroll').classList.toggle('pan',W*Z>$('scroll').clientWidth+1);
  if(goScroll){goScroll=false;const f=S.layer=='scale'&&rt?Math.min(...rt.p.map(p=>p[1])):S.layer=='prog'&&GR[S.gi]?Math.min(...GR[S.gi].s.map(s=>s.lo)):cur?cur.lo:0,sc=$('scroll');const a=(f+E.cap<4?0:wx(f)-160)*Z;sc.scrollLeft=S.lefty?W*Z-sc.clientWidth-a:a}}
@@ -663,7 +769,7 @@ function draw(){
  html($('inst'),INST.map(i=>btn(S.slot<0&&c.id==i.id,`id="i-${i.id}" data-inst="${i.id}"`,i.name)).join(''));
  html($('mine'),S.presets.map((p,i)=>btn(S.slot==i,`id="p-${i}" data-slot="${i}"`,p?esc(p.name):`My preset ${i+1} (empty)`)).join(''));
  const prog=S.layer=='prog',C=chs(),G=prog&&GR[S.gi],none=mine&&!oc?.id,kr=prog?S.sroot:none?-1:S.root,kn=prog?spell(S.sroot,SC[C.some(x=>x.rn=='i')?1:0].d)[0]:nm[0];
- $('rl').textContent=prog?'Key':'Chord';$('sh1').textContent=prog?'Chord Groups':mine?'My Shape':'Chord Shapes';$('roots').setAttribute('aria-label',prog?'Key':'Chord root');$('qual').setAttribute('aria-label',prog?'Chords in the group':'Chord type');
+ $('pickn').textContent=S.presets[S.slot]?.name||c.name;$('sh1').textContent=prog?'Chord Groups':mine?'My Shape':'Chord Shapes';$('roots').setAttribute('aria-label',prog?'Key':'Chord root');$('qual').setAttribute('aria-label',prog?'Chords in the group':'Chord type');
  html($('roots'),SH.map((s,i)=>btn(kr==i,`id="r-${i}" data-root="${i}" aria-label="${s==FL[i]?s:s+' or '+FL[i]}"`,i==kr?kn:s==FL[i]?s:FL[i])).join(''));
  html($('qual'),prog?PROG.map((p,i)=>opt(i,`${p.n}: ${chs(p).map(x=>x.name).join(', ')}`,i==S.prog)).join(''):(none?opt('','No chord name',true):'')+CH.map((q,i)=>opt(i,q.n+(q.s&&!none?` (${nm[0]}${q.s})`:''),!none&&i==S.q)).join(''));
  const canF=c.play!='bar';if(S.lab=='num'&&S.layer!='scale')S.lab='fin';if(S.lab=='fin'&&!canF)S.lab='note';if(S.layer=='scale'&&S.lab=='int')S.lab='deg';
@@ -678,9 +784,9 @@ function draw(){
  const sn3=(v,k)=>`${N==5&&c.id=='dul5'?['High three: ','Middle three: ','Low three: '][k]:'Strings '}${v.map(i=>N-i).reverse().join(', ')}`;
  html($('view'),[['inv','Inversions'],['all','All shapes']].map(([k,t])=>btn(S.view==k,`id="v-${k}" data-view="${k}"`,t)).join(''));
  {const g=groups(),now=group(prog?CH[C[0].q]:chord()),gs=now.join();$('grpl').hidden=S.view!='inv'||c.play=='bar'||g.length<2;const gt=v=>`${v.length==N?'all strings':'strings '+(N-v[v.length-1])+(v.length>1?'–'+(N-v[0]):'')} (${v.map(i=>FL[mod(E.strings[i].m,12)]).join(' ')})`;const go=(g.some(v=>v.join()==gs)?g:[now,...g]).map(v=>opt(v.join(),gt(v),v.join()==gs)).join('');html($('grp'),go);$('pgrl').hidden=pset()!='inv'||g.length<2;html($('pgrp'),go)}
- $('uses').hidden=N<4||S.view=='inv'&&INV;html($('uset'),opt('all','All strings',used.length==N)+sets.map((v,k)=>opt(v.join(),sn3(v,k),v.join()==us)).join('')+(used.length<N&&!sets.some(v=>v.join()==us)?opt('','Custom',true):''));
+ $('chordbar').hidden=$('chordopt').hidden=mine||prog||S.layer=='scale';$('progbar').hidden=$('progopt').hidden=!prog;$('uses').hidden=$('chordbar').hidden||N<4||S.view=='inv'&&INV;$('usl').hidden=$('uses').hidden||!$('grpl').hidden;html($('uset'),opt('all','All strings',used.length==N)+sets.map((v,k)=>opt(v.join(),sn3(v,k),v.join()==us)).join('')+(used.length<N&&!sets.some(v=>v.join()==us)?opt('','Custom',true):''));
  html($('use'),c.strings.map((x,i)=>btn(!x.off,`id="us-${i}" data-use="${i}" aria-label="String ${N-i}, ${nn(E.strings[i].m)}" ${!x.off&&used.length<3?'disabled':''}`,`${N-i} <span style="font-weight:500">${FL[mod(E.strings[i].m,12)]}</span>`)).reverse().join(''));
- $('chordbar').hidden=mine||prog||S.layer=='scale';$('progbar').hidden=!prog;
+ $('player').classList.toggle('both',S.layer=='both');
  if(prog){const k=S.gk,n=C.length,b=(k+n-1)%n;$('pset').hidden=/bar|bow/.test(c.play);html($('pset'),[['std','Standard shapes'],['inv','Inversions']].map(([v,t])=>btn(pset()==v,`id="ps-${v}" data-pset="${v}"`,t)).join(''));
   html($('pnow'),G?`<b>Group ${S.gi+1} of ${GR.length}</b><span>${where(G)}${capT()}</span>${G.best&&GR.length>1?'<span>Least movement</span>':''}<span>${C[b].name} to ${C[k].name}: ${said(G.s[b],G.s[k],1)}</span>`:`${big(C.map(x=>x.name).join(', '))}<span>No group fits this setup</span>`);
   html($('pch'),G?C.map((x,i)=>btn(i==k,`id="gk-${i}" data-gk="${i}" style="--c:${INV6[i]}"`,`<b>${x.rn}</b> ${x.name} <span class="tab">${tab(G.s[i])}</span>`)).join(''):'');$('palong').checked=S.along;$('gplay').textContent=tour.length?'Stop':'Play group';$('gplay').disabled=!G}$('oseed').disabled=!cur;$('scalebar').hidden=!hasS;$('ownbar').hidden=!mine;
@@ -700,8 +806,7 @@ function draw(){
  html($('mode'),['Major','Minor'].map((t,k)=>btn(S.fam!='other'&&+S.minor==k,`id="m-${k}" data-mode="${k}"`,t)).join(''));
  const g=f=>SC.map((s,i)=>scaleFits(s)==f?opt(i,s.n,i==S.scale):'').join('');html($('scale'),`<optgroup label="Contains every note of ${cName()}">${g(true)}</optgroup><optgroup label="Other scales">${g(false)}</optgroup>`);
  html($('route'),[['box','One position'],['nps','Climb across'],['one','Along one string'],['all','Whole neck']].map(([k,t])=>btn(S.route==k,`id="t-${k}" data-route="${k}"`,t)).join(''));
- $('rstep').hidden=R.length<2;$('rstep').style.display=R.length<2?'none':'';
- $('rstep').children[0].textContent=S.route=='one'?'‹ Previous string':'‹ Lower';$('rstep').children[1].textContent=S.route=='one'?'Next string ›':'Higher ›';
+ for(const[k,t,s]of[['rprev','Lower','Previous'],['rnext','Higher','Next']]){const b=$(k),one=S.route=='one';b.hidden=R.length<2;b.querySelector('span').textContent=one?s:t;b.setAttribute('aria-label',one?s+' string':t+' path')}
  /* shape cards: best shape at each spot, or everything */
  $('fkey').hidden=!canF;$('shctl').hidden=mine||INV||prog;$('fkey').textContent=`Numbers are fretting fingers: 1 index, 2 middle, 3 ring, 4 little finger${E.drone||c.id=='upright'?', T thumb':''}. ${E.drone?homeT():''} The same number on two strings is one finger laid across both.${mine||INV||prog?'':' Standard shapes are ones players already use; suggested shapes are worked out for the shortest reach with no crossed fingers.'}${!mine&&!INV&&/^(guitar|uke)$/.test(c.id)?' Standard shapes here come from chords-db by David Rubert (MIT license).':''}`;
  html($('low'),opt('','Any',!S.low)+d.map((x,i)=>opt(x,`${nm[i]} (${x=='1'?'root':pretty(x)})`,S.low==x)).join(''));
@@ -709,16 +814,17 @@ function draw(){
  if(cur&&!best.includes(cur))best.push(cur);if(cur&&!many.includes(cur))many.push(cur);
  const sum=s=>s.fr.reduce((a,f)=>a+(f??0),0),list=INV?shapes.filter(s=>!s.also).sort((a,b)=>E.play=='bar'?a.lo-b.lo||a.on[0]-b.on[0]:sum(a)-sum(b)):(S.more?many:best).sort((a,b)=>a.lo-b.lo||a.score-b.score),rest=shapes.filter(s=>s.also).sort((a,b)=>a.lo-b.lo||a.score-b.score);cards=[...list,...rest];
  const kinds=new Set(list.map(s=>s.inv)).size;$('sh2').textContent=INV?`${kinds==1?cName()+' shape':(['','','Two','Three','Four','Five'][kinds]||kinds)+' shapes of '+cName()}, repeating up the neck`:S.more?`More ${cName()} shapes, low to high`:`Best ${cName()} shapes at each spot up the neck`;
- $('ivn').hidden=mine||S.view!='inv';$('ivn').textContent=INV?(E.play=='bar'?'With a straight bar, the inversions sit side by side across the strings at the same fret, so one bar position gives you all three. On the neck, blue is root position, green is 1st inversion, purple is 2nd inversion, and gold is the one you’ve picked.':'To climb to the next inversion, each string moves up to its next chord note. After the last one, the same shapes start again an octave higher. Sets made of standard shapes come first; any others are worked out for the shortest reach.'+(shapes.gap?' Shapes that need a fret this fretboard doesn’t have are skipped.':'')):`No set of inversions fits ${cName()} on this setup, so its other shapes are listed.`;
+ $('ivn').hidden=mine||!INV;$('ivn').textContent=INV?(E.play=='bar'?'With a straight bar, the inversions sit side by side across the strings at the same fret, so one bar position gives you all three. On the neck, blue is root position, green is 1st inversion, purple is 2nd inversion, and gold is the one you’ve picked.':'To climb to the next inversion, each string moves up to its next chord note. After the last one, the same shapes start again an octave higher. Sets made of standard shapes come first; any others are worked out for the shortest reach.'+(shapes.gap?' Shapes that need a fret this fretboard doesn’t have are skipped.':'')):'';
  $('more').textContent=S.more?'Show the best only':`Show ${many.length} shapes`;$('more').hidden=!S.more&&many.length<=best.length;
  const card=s=>`<button id="c-${s.k.replace(/,/g,'-')}" data-shape="${s.k}" aria-pressed="${s==cur}">${mini(s)}<strong>${head(s)}</strong><span class="tab">${tab(s)}</span><small>${s.inv!=null?[title(s),...detail(s).split(', ').slice(1)].join(', '):detail(s)}</small></button>`;
- html($('cards'),list.map(card).join('')+(rest.length?`<div class="also"><h3>Other standard ${cName()} shapes</h3><p class="note">Players use these too, but they aren’t part of the repeating set. Each one says which inversion it is.</p></div>`+rest.map(card).join(''):'')||`<div class="empty"><p>${esc(c.name)} can’t reach ${S.low?'this version of ':''}${cName()} with these frets, tuning and stretch.</p><div class="row">${S.low?'<button data-a="anylow">Allow any lowest note</button>':''}${c.strings.some(x=>x.off)?'<button data-a="fixall">Use all strings</button>':''}${c.partial?'':'<button data-a="fixpartial">Allow notes left out</button>'}${c.layout=='dia'&&COMMON.some(n=>n<c.frets&&!(c.extra||[]).includes(n))?'<button data-a="fixextra">Add the common extra frets</button>':''}${c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}${c.reach<7&&c.play!='bar'?'<button data-a="fixreach">Allow a longer stretch</button>':''}</div></div>`);
+ html($('cards'),(S.view=='inv'&&!INV&&list.length?`<p class="note why">No set of inversions fits ${cName()} on this setup, so its other shapes are listed.</p>`:'')+list.map(card).join('')+(rest.length?`<div class="also"><h3>Other standard ${cName()} shapes</h3><p class="note">Players use these too, but they aren’t part of the repeating set. Each one says which inversion it is.</p></div>`+rest.map(card).join(''):'')||`<div class="empty"><p>${esc(c.name)} can’t reach ${S.low?'this version of ':''}${cName()} with these frets, tuning and stretch.</p><div class="row">${S.low?'<button data-a="anylow">Allow any lowest note</button>':''}${c.strings.some(x=>x.off)?'<button data-a="fixall">Use all strings</button>':''}${c.partial?'':'<button data-a="fixpartial">Allow notes left out</button>'}${c.layout=='dia'&&COMMON.some(n=>n<c.frets&&!(c.extra||[]).includes(n))?'<button data-a="fixextra">Add the common extra frets</button>':''}${c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}${c.reach<7&&c.play!='bar'?'<button data-a="fixreach">Allow a longer stretch</button>':''}</div></div>`);
  if(mine){cards=OWN;$('sh2').textContent='Your shape up the neck';
   html($('cards'),OWN.map(s=>`<button id="c-${s.k}" data-at="${s.at}" aria-pressed="${s==oc}">${mini(s)}<strong>${ownName(s)}</strong><span class="tab">${tab(s)}</span><small>${title(s)}. ${ownInfo(s)}</small></button>`).join('')||'<div class="empty"><p>Tap a string on the neck at the fret you want. Tap a note again to mute that string.</p></div>')}
  $('cards').classList.toggle('groups',prog);
  if(prog){cards=GR.flatMap((g,gi)=>g.s.map((s,gk)=>({...s,gi,gk})));const ns=C.map(x=>x.name),list=ns.slice(0,-1).join(', ')+' and '+ns[n1(ns)];$('sh2').textContent=`${list} shapes that sit together`;$('ivn').hidden=!GR.length;
   $('ivn').textContent=`Each group is picked so your hand moves as little as possible going round ${ns.join(', ')} and back to ${ns[0]}. The groups run from low to high on the neck. Tap a chord to see it there.`;
-  html($('cards'),GR.map((g,gi)=>`<div class="fam"><h3>Group ${gi+1}: ${where(g).replace(/^[OF]/,x=>x.toLowerCase())+capT()}${g.best&&GR.length>1?', least movement':''}</h3><div class="trio" style="--n:${C.length}">${g.s.map((s,k)=>as(C[k],()=>`<button id="g-${gi}-${k}" data-gi="${gi}" data-gk="${k}" aria-pressed="${gi==S.gi&&k==S.gk}">${mini(s)}<strong>${C[k].rn} ${C[k].name}</strong><span class="tab">${tab(s)}</span>${s.miss.length?`<small>no ${s.miss.map(x=>cNames()[chord().d.indexOf(x)]).join(', ')}</small>`:''}</button>`)).join('')}</div><p class="note">${g.s.map((s,k)=>{const j=(k+1)%C.length;return`${C[k].name} to ${C[j].name}: ${said(s,g.s[j],1)}.`}).join('<br>')}</p></div>`).join('')||`<div class="empty"><p>${esc(c.name)} can’t reach all of ${list} with these frets, tuning and stretch.</p>${pset()=='inv'?'<button data-pset="std">Try standard shapes</button>':c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}</div>`)}
+  html($('cards'),GR.map((g,gi)=>`<div class="fam" style="--n:${C.length}"><h3>Group ${gi+1}: ${where(g).replace(/^[OF]/,x=>x.toLowerCase())+capT()}${g.best&&GR.length>1?', least movement':''}</h3><div class="trio">${g.s.map((s,k)=>as(C[k],()=>`<button id="g-${gi}-${k}" data-gi="${gi}" data-gk="${k}" aria-pressed="${gi==S.gi&&k==S.gk}">${mini(s)}<strong>${C[k].rn} ${C[k].name}</strong><span class="tab">${tab(s)}</span>${s.miss.length?`<small>no ${s.miss.map(x=>cNames()[chord().d.indexOf(x)]).join(', ')}</small>`:''}</button>`)).join('')}</div><p class="note">${g.s.map((s,k)=>{const j=(k+1)%C.length;return`${C[k].name} to ${C[j].name}: ${said(s,g.s[j],1)}.`}).join('<br>')}</p></div>`).join('')||`<div class="empty"><p>${esc(c.name)} can’t reach all of ${list} with these frets, tuning and stretch.</p>${pset()=='inv'?'<button data-pset="std">Try standard shapes</button>':c.layout.startsWith('dia')?'<button data-a="fixchrom">Switch to chromatic frets</button>':''}</div>`)}
+ $('helpb').hidden=$('ivn').hidden&&$('fkey').hidden;tabs();
  /* setup */
  const B=base(c);$('reset').textContent='Reset to '+B.name;$('inote').textContent=B.note||'';$('inote').hidden=!B.note;
  const ms=c.strings.map(s=>s.m).join(),tn=Object.keys(B.tun).find(t=>B.tun[t].split(' ').map(N2M).join()==ms&&/^Twelve/.test(t)==c.strings.some(s=>s.pair==2));
@@ -731,12 +837,20 @@ function draw(){
  html($('ex'),hv.filter(n=>COMMON.includes(n)).map(chip).join(''));html($('ex2'),hv.filter(n=>!COMMON.includes(n)).map(chip).join(''));
  $('layout').value=c.layout;$('play').value=c.play;html($('reach'),[1,2,3,4,5,6,7].map(r=>opt(r,`${r+1} ${c.layout.startsWith('dia')?'half steps':'frets'} (${show(stretch(c.len,r))})`,r==c.reach)).join(''));$('reach').disabled=c.play=='bar';
  $('len').value=+(S.unit=='mm'?c.len*25.4:c.len).toFixed(S.unit=='mm'?1:3);$('unit').value=S.unit;
- $('lnote').textContent=`Fret spacing on the neck above follows this scale length. A longer scale spreads the frets, so the stretch limit drops; it is now ${c.reach+1} ${c.layout.startsWith('dia')?'half steps':'frets'}, or ${show(stretch(c.len,c.reach))} near the nut.`;$('lnote').hidden=c.play=='bar';
+ $('lnote').textContent=`Fret spacing on the neck follows this scale length. A longer scale spreads the frets, so the stretch limit drops; it is now ${c.reach+1} ${c.layout.startsWith('dia')?'half steps':'frets'}, or ${show(stretch(c.len,c.reach))} near the nut.`;$('lnote').hidden=c.play=='bar';
  $('fh').textContent=c.layout=='none'?'Half step':'Fret';
  html($('ft'),PF.slice(1).map((f,k)=>`<tr><td>${f.l}</td><td>${show(dist(c.len,f.s))}</td><td>${show(dist(c.len,f.s)-dist(c.len,PF[k].s))}</td></tr>`).join(''));
  $('partial').checked=c.partial;$('flip').checked=flipped();$('lefty').checked=S.lefty;
  html($('slots'),S.presets.map((p,i)=>`<div class="slot"><input id="pn-${i}" maxlength="28" aria-label="Preset ${i+1} name" placeholder="Name preset ${i+1}" value="${esc(p?p.name:draft[i]||'')}"><button id="ps-${i}" data-psave="${i}">${p?'Replace':'Save here'}</button><button id="pl-${i}" data-slot="${i}" ${p?'':'disabled'}>Load</button><button id="pc-${i}" data-pclear="${i}" ${p?'':'disabled'}>Clear</button></div>`).join(''));
  neck();save()}
+/* ---- the tabs under the neck: each mode remembers the one it had open ---- */
+const TABS=['shapes','scale','edit','opts'],tabNow=()=>{const l=S.layer,t=S.tabs[l];return t&&!(t=='scale'&&l!='scale'&&l!='both')&&!(t=='edit'&&l!='mine')?t:l=='scale'?'scale':l=='mine'?'edit':'shapes'};
+const tabs=()=>{const now=tabNow(),l=S.layer;$('tab-scale').hidden=l!='scale'&&l!='both';$('tab-edit').hidden=l!='mine';
+ for(const k of TABS){const on=k==now,b=$('tab-'+k);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('tp-'+k).hidden=!on}
+ $('panel').classList.toggle('results',now=='shapes');if(now!='shapes')$('helpb').hidden=true;reveal()};
+/* brings the chosen shape into the strip, once for each new choice, so a strip swiped elsewhere stays there. Only the strip moves, never the page */
+let revealed='';const reveal=()=>{const c=$('cards'),b=c.querySelector('[aria-pressed=true]');if(!b||!root.dataset.fit||!c.clientWidth){if(!root.dataset.fit)revealed='';return}const key=S.layer+b.id;if(key==revealed)return;revealed=key;
+ const r=(b.closest('.fam')||b).getBoundingClientRect(),q=c.getBoundingClientRect();if(r.left<q.left||r.right>q.right)c.scrollLeft+=r.left-q.left-Math.max(6,(q.width-r.width)/2)};
 let cards=[],draft=['','',''];
 const c0=()=>S.cfg,keep2=()=>{const a=S.cfg.strings;if(a.filter(x=>!x.off).length<2)a.forEach(x=>x.off=false)};
 const up=()=>{compute();draw()};
@@ -793,8 +907,8 @@ const load=(cfg,slot)=>{S.cfg=clone(cfg);S.slot=slot;S.low='';S.sel=null;upNear(
 let tour=[];const halt=()=>{if(!tour.length)return;tour.forEach(clearTimeout);tour=[];$('gplay').textContent='Play group'};
 const pick=(gi,gk)=>{if(gi!=null)S.gi=gi;S.gk=gk;goScroll=gi!=null;compute();draw()};
 const move=d=>{if(!cards.length)return;if(S.layer=='prog'){pick(mod(S.gi+d,GR.length),S.gk);return A.strum()}if(S.layer=='mine'){own().at=cards[mod(cards.indexOf(ownCur())+d,cards.length)].at;goScroll=true;return up()}const k=cards.findIndex(s=>s.k==S.sel);S.sel=cards[mod(k+d,cards.length)].k;compute();nearShape();goScroll=true;draw()};
-const A={match(){const c=S.cfg;c.capo5=c.capo?peg(c)+c.capo:0;S.sel=null;upNear()},pdf(){stop();['chord','prog','scale','both','mine'].forEach(k=>$('o-'+k).checked=k==S.layer);$('o-pl').hidden=S.layer!='prog';$('o-cards').checked=S.layer!='scale';$('omsg').textContent='';$('pdf').showModal()},pdfx(){$('pdf').close()},mkpdf:savePdf,prev:()=>move(-1),next:()=>move(1),oprev:()=>move(-1),onext:()=>move(1),oclear(){const o=own(),was=clone(o);o.fr=o.fr.map(()=>null);o.at=0;up();toast('Shape cleared',()=>{S.owns[S.cfg.id]=was;up()})},oseed(){const id=S.cfg.id,was=clone(own()),s=shapes.find(s=>s.k==S.sel);if(!s)return;S.owns[id]={fr:enc(s.fr),at:0,keep:true};S.layer='mine';goScroll=true;up();toast('Copied to My shape. Tap the neck to change it',()=>{S.owns[id]=was;S.layer='chord';up()})},
- onamed:()=>nameDone(false,true),osave(){const s=ownCur(),tb=tab(s);if(S.kept.some(k=>keptHere(k)&&keptShape(k).tab==tb))return toast('That shape is already saved',null);S.kept.push({key:keyOf(),cap:E.cap,tab:tb,fr:enc(s.fr),keep:own().keep});draw();toast('Shape saved under “Saved shapes”, where you can rename it',null)},
+const A={match(){const c=S.cfg;c.capo5=c.capo?peg(c)+c.capo:0;S.sel=null;upNear()},pdf(){stop();['chord','prog','scale','both','mine'].forEach(k=>$('o-'+k).checked=k==S.layer);$('o-pl').hidden=S.layer!='prog';$('o-cards').checked=S.layer!='scale';$('omsg').textContent='';$('pdf').showModal()},pdfx(){$('pdf').close()},help(){$('help').showModal()},helpx(){$('help').close()},setup:()=>setup(true),setupx:()=>setup(false),mkpdf:savePdf,prev:()=>move(-1),next:()=>move(1),oprev:()=>move(-1),onext:()=>move(1),oclear(){const o=own(),was=clone(o);o.fr=o.fr.map(()=>null);o.at=0;up();toast('Shape cleared',()=>{S.owns[S.cfg.id]=was;up()})},oseed(){const id=S.cfg.id,was=clone(own()),s=shapes.find(s=>s.k==S.sel);if(!s)return;S.owns[id]={fr:enc(s.fr),at:0,keep:true};S.layer='mine';goScroll=true;up();toast('Copied to My shape. Tap the neck to change it',()=>{S.owns[id]=was;S.layer='chord';up()})},
+ onamed:()=>nameDone(false,true),osave(){const s=ownCur(),tb=tab(s);if(S.kept.some(k=>keptHere(k)&&keptShape(k).tab==tb))return toast('That shape is already saved',null);S.kept.push({key:keyOf(),cap:E.cap,tab:tb,fr:enc(s.fr),keep:own().keep});draw();toast('Shape saved in the Edit tab, where you can rename it',null)},
  oother(){const s=ownCur();S.sel=s.fr.map(x=>x??'x').join();S.layer='chord';S.low='';upNear()},
  strum(){const s=S.layer=='mine'?ownCur():shapes.find(s=>s.k==S.sel);s&&play(s.on.map(i=>[i,s.fr[i]]),.045)},
  gplay(){if(tour.length){halt();return stop()}const n=chs().length;[...Array(n).keys(),0].forEach((k,j)=>tour.push(setTimeout(()=>{if(j==n)tour=[];pick(null,k);A.strum()},j*1300+(j?0:1))));$('gplay').textContent='Stop'},
@@ -810,13 +924,18 @@ const A={match(){const c=S.cfg;c.capo5=c.capo?peg(c)+c.capo:0;S.sel=null;upNear(
  sc.addEventListener('pointermove',e=>{if(!e.buttons)from=null;if(!from)return;const d=e.clientX-from.x;if(!dragged){if(Math.abs(d)<5)return;dragged=true;sc.setPointerCapture(e.pointerId);sc.classList.add('held')}sc.scrollLeft=from.left-d});
  const drop=()=>{from=null;sc.classList.remove('held');setTimeout(()=>dragged=false)};for(const k of['pointerup','pointercancel'])addEventListener(k,drop);
  document.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true)}
+/* the instrument drop-down closes on a choice, on Escape, and on a tap or focus anywhere else */
+const pickShut=back=>{const p=$('pick');if(!p.open)return false;p.open=false;if(back)$('pickb').focus({preventScroll:true});return true};
+for(const k of['pointerdown','focusin'])document.addEventListener(k,e=>{if(!e.target.closest?.('#pick'))pickShut()});
+/* Instrument Setup is a page of its own, in place of the neck and what is under it */
+const setup=on=>{const was=!$('setup').hidden;pickShut();if(on==was)return;$('setup').hidden=!on;$('board').hidden=$('lower').hidden=on;stop();halt();if(on){$('main').scrollTop=$('setup').scrollTop=0;$('su').focus({preventScroll:true})}else{goScroll=true;revealed='';neck();reveal();$('pickb').focus({preventScroll:true})}scrollTo(0,0)};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if(q){const[i,f]=q.dataset.cell.split(':').map(Number),s=ownCur(),v=f==E.strings[i].start?'o':f;if(s?.fr[i]===f)ownEdit(i,null);else{ownEdit(i,v);play([[i,f]],.5)}return}
  const at=e.target.closest('[data-at]');if(at){own().at=+at.dataset.at;goScroll=at.tagName=='BUTTON';up();A.strum();return}
  if(!e.target.closest('#gplay'))halt();const gk=e.target.closest('[data-gk]');if(gk){pick(gk.dataset.gi==null?null:+gk.dataset.gi,+gk.dataset.gk);A.strum();return}
  const g=e.target.closest('[data-k],[data-go]');if(g){if(g.dataset.go){S.sel=g.dataset.go;compute();nearShape();draw();A.strum()}else play([g.dataset.k.split(':').map(Number)],.5);return}
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
- if(d.a)A[d.a]();else if(d.inst)load(mk(INST.find(i=>i.id==d.inst)),-1);
- else if(d.slot){const p=S.presets[d.slot];if(p)load(p,+d.slot);else{$('setup').scrollIntoView();$('pn-'+d.slot).focus({preventScroll:innerWidth>900});toast('Set up the instrument, then choose “Save here”',null)}}
+ if(d.a)A[d.a]();else if(d.tab){S.tabs[S.layer]=d.tab;draw()}else if(d.inst){load(mk(INST.find(i=>i.id==d.inst)),-1);pickShut(true)}
+ else if(d.slot){const p=S.presets[d.slot];if(p){load(p,+d.slot);pickShut(true)}else{setup(true);$('pn-'+d.slot).focus();toast('Set up the instrument, then choose “Save here”',null)}}
  else if(d.kept){const k=S.kept[d.kept];S.owns[S.cfg.id]={fr:clone(keptFr(k)),at:0,keep:k.keep};goScroll=true;up();A.strum()}
  else if(d.rename){const k=S.kept[d.rename];naming={k,was:k.label};drawKept();$('on').focus();$('on').select()}
  else if(d.unkeep){const i=+d.unkeep,k=S.kept[i];S.kept.splice(i,1);draw();toast('Saved shape removed',()=>{S.kept.splice(i,0,k);draw()})}
@@ -824,7 +943,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if
  else if(d.root&&S.layer=='prog'){S.sroot=+d.root;S.gk=0;upNear()}
  else if(d.pset){S.pset=d.pset;upNear()}
  else if(d.root){if(+d.root!=S.root)leave();S.root=+d.root;upNear()}
- else if(d.layer){if(d.layer=='prog'&&S.layer!='prog'){const i=chs().findIndex(x=>x.r==S.root&&x.q==S.q);if(i<0){S.sroot=S.root;S.gk=0}else S.gk=i}S.layer=d.layer;stop();goScroll=true;up()}
+ else if(d.layer){setup(false);if(d.layer=='prog'&&S.layer!='prog'){const i=chs().findIndex(x=>x.r==S.root&&x.q==S.q);if(i<0){S.sroot=S.root;S.gk=0}else S.gk=i}S.layer=d.layer;stop();goScroll=true;up()}
  else if(d.fam){S.fam=d.fam;followScale();compute();nearShape();goScroll=true;draw()}
  else if(d.mode){S.minor=d.mode=='1';if(S.fam=='other')S.fam='full';followScale();compute();nearShape();goScroll=true;draw()}
  else if(d.route){S.route=d.route;S.ri=0;compute();nearShape();goScroll=true;draw()}
@@ -836,7 +955,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-cell]');if
  else if(d.rm){S.cfg.strings.splice(+d.rm,1);keep2();S.sel=null;up()}
  else if(d.psave){const i=+d.psave,old=S.presets[i],os=S.slot;S.presets[i]={...clone(S.cfg),name:$('pn-'+i).value.trim()||S.cfg.name};S.slot=i;S.cfg.name=S.presets[i].name;draw();toast(`Saved “${S.presets[i].name}”`,()=>{S.presets[i]=old;S.slot=os;draw()})}
  else if(d.pclear){const i=+d.pclear,old=S.presets[i],os=S.slot;S.presets[i]=null;draft[i]='';if(S.slot==i)S.slot=-1;draw();toast(`Cleared “${old.name}”`,()=>{S.presets[i]=old;S.slot=os;draw()})}});
-document.addEventListener('input',e=>{const m=e.target.id.match(/^pn-(\d)$/);if(m){draft[m[1]]=e.target.value;if(S.presets[m[1]]&&e.target.value.trim()){S.presets[m[1]].name=e.target.value.trim();$('p-'+m[1]).textContent=e.target.value.trim();save()}}if(e.target.id=='on'&&naming){setLabel(naming.k,e.target.value.trim());save()}if(e.target.id=='bpm'){S.bpm=+e.target.value;save()}});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^pn-(\d)$/);if(m){draft[m[1]]=e.target.value;if(S.presets[m[1]]&&e.target.value.trim()){S.presets[m[1]].name=e.target.value.trim();$('p-'+m[1]).textContent=e.target.value.trim();if(S.slot==m[1])$('pickn').textContent=e.target.value.trim();save()}}if(e.target.id=='on'&&naming){setLabel(naming.k,e.target.value.trim());save()}if(e.target.id=='bpm'){S.bpm=+e.target.value;save()}});
 document.addEventListener('focusout',e=>{const n=naming;if(e.target.id=='on'&&n)setTimeout(()=>naming==n&&document.activeElement!=$('on')&&nameDone(),200)});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value,c=S.cfg;
  if(d.of)return ownEdit(+d.of,v==''?null:v=='o'?'o':+v);if(d.note){c.strings[d.note].m=+v;S.sel=null;return up()}if(d.pair){c.strings[d.pair].pair=+v;return up()}if(d.start){c.strings[d.start].start=+v;S.sel=null;return up()}
@@ -846,19 +965,27 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value,c=
  layout(){const was=c.layout.startsWith('dia'),is=v.startsWith('dia');c.layout=v;if(was&&!is)c.frets=24;if(is&&!was){c.frets=14;if(!c.extra?.length)c.extra=[6,13]}S.sel=null;up()},
  play(){c.play=v;if(v=='bar'){c.partial=true;c.skip=4}else c.skip=base(c).play=='bar'?1:base(c).skip;S.sel=null;up()},reach(){c.reach=+v;up()},len(){const x=+v/(S.unit=='mm'?25.4:1);if(!(x>=5&&x<=60)){toast(`Enter a scale length from ${show(5)} to ${show(60)}`,null);$('toast').lastChild.hidden=true;return draw()}c.len=x;c.reach=fitReach(c);goScroll=true;up()},unit(){S.unit=v;draw()},partial(){c.partial=t.checked;up()},flip(){S.flips[c.id]=t.checked;draw()},lefty(){S.lefty=t.checked;goScroll=true;draw()}};
  H[t.id]&&H[t.id]()});
-document.addEventListener('keydown',e=>{if(e.target.id=='on'&&!e.isComposing&&/^(Enter|Escape)$/.test(e.key)){e.preventDefault();return nameDone(e.key=='Escape',true)}if($('pdf').open||/INPUT|SELECT/.test(e.target.tagName)||e.target.id=='scroll'||e.metaKey||e.ctrlKey||e.altKey)return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();halt();if(S.layer=='scale'){if(R.length>1)A[d<0?'rprev':'rnext']()}else move(d)});
+document.addEventListener('keydown',e=>{if(e.target.id=='on'&&!e.isComposing&&/^(Enter|Escape)$/.test(e.key)){e.preventDefault();return nameDone(e.key=='Escape',true)}if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(e.target.tagName)||e.target.id=='scroll'||e.metaKey||e.ctrlKey||e.altKey)return;
+ /* on the tabs, the arrow keys go from tab to tab */
+ if(e.target.dataset?.tab){const on=[...$('tabs').children].filter(b=>!b.hidden),k=on.indexOf(e.target),to={ArrowLeft:k-1,ArrowRight:k+1,Home:0,End:on.length-1}[e.key];if(to==null)return;e.preventDefault();const b=on[mod(to,on.length)];b.click();b.focus({preventScroll:true});return}
+ if(!$('setup').hidden||$('pick').open)return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();halt();if(S.layer=='scale'){if(R.length>1)A[d<0?'rprev':'rnext']()}else move(d)});
 /* ---- theme (auto, light, dark) and presentation mode, as on the other pages ---- */
 const root=document.documentElement,TKEY='fretboard-explorer-theme',THEMES=['auto','light','dark'];
 {let now='auto';try{now=localStorage.getItem(TKEY)||now}catch(e){}if(!THEMES.includes(now))now='auto';const name=()=>$('theme').textContent='Theme: '+now;name();
  $('theme').addEventListener('click',()=>{now=THEMES[(THEMES.indexOf(now)+1)%3];const t=now=='auto'?root.dataset.given:now;if(t)root.dataset.theme=t;else delete root.dataset.theme;name();try{localStorage.setItem(TKEY,now)}catch(e){}})}
-const presenting=()=>root.hasAttribute('data-present'),mark=on=>{root.toggleAttribute('data-present',on);$('present').setAttribute('aria-pressed',on)};
-const present=on=>{mark(on);$('present-status').textContent=on?'Presentation mode on. Press Escape to exit.':'Presentation mode off.';goScroll=true;neck();
+/* ---- one screen or a stacked page ---- */
+/* data-fit says how the page is laid out: wide or tall fills the window, and none stacks. Sizes count in units of the text size, so presentation mode's larger text needs a larger window. The page's own height is used because an on-screen keyboard doesn't change it. */
+const remScale=()=>parseFloat(getComputedStyle(root).fontSize)/16||1;
+const fitScreen=()=>{const z=remScale(),w=root.clientWidth/z,h=root.clientHeight/z,fit=w>=740&&h>=900&&(w<1024||h>w)?'tall':w>=1024&&h>=600?'wide':'';if(fit==(root.dataset.fit||''))return;if(fit)root.dataset.fit=fit;else delete root.dataset.fit;goScroll=true;revealed=''};
+addEventListener('resize',fitScreen);
+const presenting=()=>root.hasAttribute('data-present'),mark=on=>{root.toggleAttribute('data-present',on);$('present').setAttribute('aria-pressed',on);fitScreen()};
+const present=on=>{mark(on);$('present-status').textContent=on?'Presentation mode on. Press Escape to exit.':'Presentation mode off.';goScroll=true;neck();reveal();
  try{if(on&&document.fullscreenEnabled&&!document.fullscreenElement)root.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
 $('present').addEventListener('click',()=>present(!presenting()));
-document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code=='KeyP'){e.preventDefault();present(!presenting())}else if(e.key=='Escape'&&presenting()&&!$('pdf').open&&e.target.id!='on')present(false)});
+document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code=='KeyP'){e.preventDefault();present(!presenting())}else if(e.key=='Escape'&&!document.querySelector('dialog[open]')&&e.target.id!='on'){if(pickShut(true))return;if(!$('setup').hidden)setup(false);else if(presenting())present(false)}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&presenting())present(false)});
-if(new URLSearchParams(location.search).get('present')=='1')mark(true);
-const boot=h=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}const s=h&&h.cfg?h:old;if(s&&s.cfg&&Array.isArray(s.cfg.strings)){S={...S,...s};upgrade(S.cfg);if(S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==3)S.cfg=mk(INST.find(i=>i.id=='dul5'));if(!s.v&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.len==27)S.cfg.len=25;if((s.v||0)<3&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==5)S.cfg.strings.forEach((x,i)=>x.off=i<2);if(s.flip){INST.forEach(i=>S.flips[i.id]=true)}delete S.flip;if((s.v||0)<4)delete S.flips.dul3;S.v=4;S.presets.forEach(upgrade)}followScale();compute();if(!s)nearShape();draw();let w=0;const ro=new ResizeObserver(()=>{const n=$('scroll').clientWidth;if(n!=w){w=n;neck()}});ro.observe($('scroll'))};
+fitScreen();if(new URLSearchParams(location.search).get('present')=='1')mark(true);
+const boot=h=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}const s=h&&h.cfg?h:old;if(s&&s.cfg&&Array.isArray(s.cfg.strings)){S={...S,...s};upgrade(S.cfg);if(S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==3)S.cfg=mk(INST.find(i=>i.id=='dul5'));if(!s.v&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.len==27)S.cfg.len=25;if((s.v||0)<3&&S.cfg.id=='dul5'&&S.slot<0&&S.cfg.strings.length==5)S.cfg.strings.forEach((x,i)=>x.off=i<2);if(s.flip){INST.forEach(i=>S.flips[i.id]=true)}delete S.flip;if((s.v||0)<4)delete S.flips.dul3;S.v=4;S.presets.forEach(upgrade)}followScale();compute();if(!s)nearShape();draw();let was='';const ro=new ResizeObserver(()=>{if($('board').hidden)return;const fit=root.dataset.fit,now=[$('scroll').clientWidth,fit,fit&&$('main').clientHeight,fit&&$('bar').offsetHeight].join();if(now!=was){was=now;neck();reveal()}});for(const k of['scroll','main','bar'])ro.observe($(k))};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 /* Installed as a desktop app from Claude, the page gives the app its icon: the tab icon, with the margin Mac icons have */
 (async()=>{const d=await window.claude?.use?.('desktop'),l=document.querySelector('link[rel=icon]');if(!d?.app?.dock||!l)return;const im=new Image,c=document.createElement('canvas');im.src=l.href;await im.decode();c.width=c.height=512;c.getContext('2d').drawImage(im,50,50,412,412);await d.app.dock.setIcon(c.toDataURL('image/png'))})().catch(e=>console.warn('App icon not set:',e));
